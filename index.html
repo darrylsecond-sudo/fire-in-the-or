@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fire in the OR 🔥 — Beta</title>
+<meta name="description" content="A mystery-driven perioperative fire safety training game. Investigate OR fire cases, spot hazards, sequence emergency responses — backed by AORN, APSF, ASA, TJC, and FDA guidance.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════════ RESET & VARS */
+:root{
+  --red:#FF4444;--red2:#CC0000;--red3:#FF8A80;
+  --green:#00C853;--green2:#00A040;--green3:#69F0AE;
+  --blue:#42A5F5;--blue2:#0D47A1;--blue3:#90CAF9;
+  --yellow:#FFD600;--yellow2:#F9A825;--yellow3:#FFF176;
+  --orange:#FF6D00;--orange2:#BF360C;--orange3:#FFAB40;
+  --purple:#7C4DFF;--purple2:#4527A0;
+  --dark:#1A1A2E;--dark2:#16213E;--dark3:#0F3460;
+  --white:#FFFFFF;--muted:rgba(255,255,255,.55);--subtle:rgba(255,255,255,.12);
+  --border:rgba(255,255,255,.15);
+  --card:rgba(255,255,255,.06);
+  --card-hover:rgba(255,255,255,.1);
+  --shadow:0 4px 0;
+  --font-game:'Fredoka One',cursive;
+  --font-body:'Nunito',sans-serif;
+  --radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:var(--font-body);color:var(--white);background:var(--dark);min-height:100vh;overflow-x:hidden;}
+
+/* ═══════════════════════════════════════════════════════════ BG */
+.app-bg{
+  position:fixed;inset:0;z-index:0;
+  background:linear-gradient(150deg,#1A1A2E 0%,#16213E 45%,#0F3460 100%);
+}
+.app-bg::after{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 80% 60% at 20% 10%,rgba(255,68,68,.07),transparent),
+             radial-gradient(ellipse 60% 60% at 80% 90%,rgba(0,200,83,.06),transparent),
+             radial-gradient(ellipse 50% 50% at 50% 50%,rgba(124,77,255,.04),transparent);
+}
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
+.star{position:absolute;background:#fff;border-radius:50%;animation:twinkle var(--d) ease-in-out infinite;}
+@keyframes twinkle{0%,100%{opacity:.15}50%{opacity:.9}}
+
+/* ═══════════════════════════════════════════════════════════ LAYOUT */
+.app{position:relative;z-index:1;min-height:100vh;}
+.page{display:none;max-width:680px;margin:0 auto;padding:1rem 1rem 5rem;}
+.page.active{display:block;}
+
+/* ═══════════════════════════════════════════════════════════ NAV */
+.nav-bar{
+  position:sticky;top:0;z-index:50;
+  background:rgba(26,26,46,.9);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  padding:.5rem 1rem;display:flex;align-items:center;gap:8px;
+}
+.nav-logo{font-family:var(--font-game);font-size:16px;letter-spacing:.5px;
+  background:linear-gradient(90deg,#FF6B6B,#FFD600);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.nav-beta{font-size:10px;font-weight:800;background:#7C4DFF;color:#fff;padding:2px 7px;border-radius:20px;margin-left:2px;}
+.nav-tabs{display:flex;gap:2px;margin-left:auto;}
+.nav-tab{
+  font-family:var(--font-game);font-size:11px;letter-spacing:.3px;
+  padding:5px 10px;border-radius:8px;cursor:pointer;
+  background:none;border:none;color:var(--muted);transition:all .15s;
+}
+.nav-tab.active,.nav-tab:hover{background:rgba(255,255,255,.1);color:#fff;}
+.nav-tab.active{color:var(--yellow);}
+
+/* ═══════════════════════════════════════════════════════════ TYPOGRAPHY */
+.game-title{font-family:var(--font-game);letter-spacing:.3px;}
+.section-label{font-family:var(--font-game);font-size:11px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase;margin-bottom:.5rem;}
+
+/* ═══════════════════════════════════════════════════════════ BUTTONS */
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:var(--font-game);font-size:14px;letter-spacing:.4px;
+  border:none;border-radius:12px;padding:11px 20px;cursor:pointer;
+  position:relative;top:0;transition:top .1s,box-shadow .1s;
+  white-space:nowrap;text-decoration:none;
+}
+.btn:active:not(:disabled){top:3px;}
+.btn:disabled{opacity:.38;cursor:not-allowed;top:0!important;}
+.btn-red{background:var(--red);color:#fff;box-shadow:var(--shadow) var(--red2);}
+.btn-red:active:not(:disabled){box-shadow:0 1px 0 var(--red2);}
+.btn-green{background:var(--green);color:#fff;box-shadow:var(--shadow) var(--green2);}
+.btn-green:active:not(:disabled){box-shadow:0 1px 0 var(--green2);}
+.btn-blue{background:var(--blue);color:#fff;box-shadow:var(--shadow) var(--blue2);}
+.btn-blue:active:not(:disabled){box-shadow:0 1px 0 var(--blue2);}
+.btn-yellow{background:var(--yellow);color:#1A1A2E;box-shadow:var(--shadow) var(--yellow2);}
+.btn-yellow:active:not(:disabled){box-shadow:0 1px 0 var(--yellow2);}
+.btn-purple{background:var(--purple);color:#fff;box-shadow:var(--shadow) var(--purple2);}
+.btn-purple:active:not(:disabled){box-shadow:0 1px 0 var(--purple2);}
+.btn-ghost{background:rgba(255,255,255,.1);color:#fff;box-shadow:var(--shadow) rgba(0,0,0,.3);border:1.5px solid var(--border);}
+.btn-ghost:active:not(:disabled){box-shadow:0 1px 0 rgba(0,0,0,.3);}
+.btn-sm{font-size:12px;padding:7px 13px;border-radius:9px;}
+.btn-row{display:flex;flex-wrap:wrap;gap:8px;padding-top:.5rem;}
+
+/* ═══════════════════════════════════════════════════════════ CARDS */
+.card{
+  background:var(--card);border:1.5px solid var(--border);
+  border-radius:var(--radius);padding:1rem 1.25rem;margin-bottom:.75rem;
+  backdrop-filter:blur(6px);
+}
+.card-gold{border-color:rgba(255,214,0,.3);background:rgba(255,214,0,.05);}
+.card-green{border-color:rgba(0,200,83,.3);background:rgba(0,200,83,.05);}
+.card-red{border-color:rgba(255,68,68,.3);background:rgba(255,68,68,.05);}
+.card-click{cursor:pointer;transition:transform .15s,border-color .15s;}
+.card-click:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.3);}
+
+/* ═══════════════════════════════════════════════════════════ PILLS & CHIPS */
+.pill{display:inline-flex;align-items:center;gap:4px;font-family:var(--font-game);font-size:11px;padding:3px 10px;border-radius:20px;}
+.pill-red{background:var(--red);color:#fff;}
+.pill-orange{background:var(--orange);color:#fff;}
+.pill-green{background:var(--green);color:#fff;}
+.pill-blue{background:var(--blue);color:#fff;}
+.pill-purple{background:var(--purple);color:#fff;}
+.pill-ghost{background:rgba(255,255,255,.1);color:var(--muted);border:1px solid var(--border);}
+.src{display:inline-block;font-size:10px;font-weight:800;padding:2px 8px;border-radius:6px;margin:2px;letter-spacing:.05em;}
+.src-AORN{background:#1B5E20;color:#A5D6A7;border:1px solid #2E7D32;}
+.src-APSF{background:#BF360C;color:#FFCC80;border:1px solid #E64A19;}
+.src-ASA{background:#0D47A1;color:#90CAF9;border:1px solid #1565C0;}
+.src-TJC{background:#880E4F;color:#F48FB1;border:1px solid #AD1457;}
+.src-FDA{background:#1A237E;color:#9FA8DA;border:1px solid #283593;}
+.src-POLICY{background:#212121;color:#BDBDBD;border:1px solid #424242;}
+
+/* ═══════════════════════════════════════════════════════════ PROGRESS */
+.prog-track{height:8px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden;margin:4px 0;}
+.prog-fill{height:100%;border-radius:4px;transition:width .4s;}
+.prog-fill-green{background:linear-gradient(90deg,var(--green),var(--green3));}
+.prog-fill-red{background:linear-gradient(90deg,#FF4444,#FF6B6B);}
+.prog-fill-yellow{background:linear-gradient(90deg,var(--yellow2),var(--yellow));}
+
+/* ═══════════════════════════════════════════════════════════ SCORE RING */
+.score-ring{width:80px;height:80px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto .75rem;border:3px solid;}
+.score-ring.A{background:rgba(0,200,83,.15);border-color:var(--green);color:var(--green3);}
+.score-ring.B{background:rgba(255,214,0,.15);border-color:var(--yellow);color:var(--yellow);}
+.score-ring.C{background:rgba(255,109,0,.15);border-color:var(--orange);color:var(--orange3);}
+.score-ring.D{background:rgba(255,68,68,.15);border-color:var(--red);color:var(--red3);}
+.score-num{font-family:var(--font-game);font-size:22px;line-height:1;}
+.score-lbl{font-size:9px;font-weight:700;opacity:.7;text-transform:uppercase;}
+
+/* ═══════════════════════════════════════════════════════════ PHASE STEPPER */
+.stepper{display:flex;align-items:center;gap:0;margin-bottom:1rem;flex-wrap:wrap;gap:4px;}
+.step{display:inline-flex;align-items:center;gap:5px;font-family:var(--font-game);font-size:11px;padding:5px 11px;border-radius:9px;border:1px solid;}
+.step.done{border-color:rgba(0,200,83,.35);background:rgba(0,200,83,.12);color:var(--green3);}
+.step.curr{border-color:rgba(255,214,0,.4);background:rgba(255,214,0,.1);color:var(--yellow);}
+.step.idle{border-color:var(--border);background:transparent;color:var(--muted);}
+.step-arrow{color:var(--muted);font-size:12px;}
+
+/* ═══════════════════════════════════════════════════════════ HOME */
+.hero{text-align:center;padding:2.5rem 0 1.5rem;}
+.hero-fire{
+  font-family:var(--font-game);font-size:44px;line-height:1.1;
+  background:linear-gradient(135deg,#FF6B6B 0%,#FFD600 50%,#FF4444 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  filter:drop-shadow(0 0 18px rgba(255,100,0,.45));
+  animation:glow 2.5s ease-in-out infinite alternate;
+}
+@keyframes glow{from{filter:drop-shadow(0 0 8px rgba(255,100,0,.3))}to{filter:drop-shadow(0 0 24px rgba(255,100,0,.75))}}
+.hero-sub{font-family:var(--font-game);font-size:13px;color:var(--muted);letter-spacing:2px;margin-top:4px;}
+.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin:1.5rem 0;}
+.mode-card{
+  border-radius:var(--radius);border:1.5px solid var(--border);
+  background:var(--card);padding:1rem;cursor:pointer;
+  transition:transform .15s,border-color .15s;
+  display:flex;flex-direction:column;gap:6px;text-align:left;
+}
+.mode-card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.28);}
+.mode-icon{font-size:28px;display:block;animation:float 3s ease-in-out infinite;}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.mode-name{font-family:var(--font-game);font-size:15px;letter-spacing:.3px;}
+.mode-desc{font-size:11px;color:var(--muted);line-height:1.45;}
+
+/* ═══════════════════════════════════════════════════════════ CASE CARDS */
+.case-banner{
+  height:80px;border-radius:10px;margin-bottom:.75rem;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;
+}
+.case-banner-emoji{font-size:40px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.5));animation:float 3s ease-in-out infinite;}
+.case-banner-airway{background:linear-gradient(135deg,#7F0000,#C62828);}
+.case-banner-equipment{background:linear-gradient(135deg,#BF360C,#E64A19);}
+.case-banner-laparoscopic{background:linear-gradient(135deg,#1A237E,#283593);}
+
+/* ═══════════════════════════════════════════════════════════ TRIANGLE DISPLAY */
+.triangle-row{display:flex;gap:8px;margin:.75rem 0;}
+.tri-elem{flex:1;border-radius:10px;padding:8px;text-align:center;border:1.5px solid var(--border);transition:all .3s;}
+.tri-elem.lit-ignition{background:rgba(255,68,68,.2);border-color:var(--red);}
+.tri-elem.lit-fuel{background:rgba(255,109,0,.2);border-color:var(--orange);}
+.tri-elem.lit-oxidizer{background:rgba(66,165,245,.2);border-color:var(--blue);}
+.tri-icon{font-size:20px;margin-bottom:3px;}
+.tri-label{font-family:var(--font-game);font-size:11px;}
+.tri-sub{font-size:10px;color:var(--muted);}
+
+/* ═══════════════════════════════════════════════════════════ CLUE GRID */
+.clue-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:.75rem 0;}
+.clue-card{
+  border:1.5px solid var(--border);border-radius:10px;padding:.7rem;
+  cursor:pointer;background:var(--card);transition:border-color .15s;
+}
+.clue-card:hover{border-color:rgba(255,255,255,.28);}
+.clue-card.found{border-color:var(--red);background:rgba(255,68,68,.08);}
+.clue-cat{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px;}
+.clue-label{font-family:var(--font-game);font-size:12px;margin-bottom:3px;}
+.clue-preview{font-size:11px;color:var(--muted);line-height:1.4;}
+.badge{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:6px;}
+.badge-found{background:rgba(255,68,68,.25);color:var(--red3);}
+.badge-inspect{background:rgba(255,255,255,.1);color:var(--muted);}
+
+/* ═══════════════════════════════════════════════════════════ ANSWER OPTIONS */
+.ans-wrap{margin-bottom:8px;}
+.ans-opt{
+  border:1.5px solid var(--border);border-radius:12px;padding:.75rem 1rem;
+  margin-bottom:8px;cursor:pointer;display:flex;gap:10px;align-items:flex-start;
+  background:var(--card);transition:border-color .15s;
+}
+.ans-opt:hover:not(.correct):not(.wrong):not(.dimmed){border-color:rgba(255,214,0,.4);background:rgba(255,214,0,.05);}
+.ans-opt.correct{border-color:var(--green);background:rgba(0,200,83,.1);cursor:default;}
+.ans-opt.wrong{border-color:var(--red);background:rgba(255,68,68,.1);cursor:default;}
+.ans-opt.dimmed{opacity:.35;cursor:default;}
+.ans-letter{
+  width:26px;height:26px;border-radius:8px;background:rgba(255,255,255,.1);
+  border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-game);font-size:12px;flex-shrink:0;
+}
+.ans-letter.correct{background:var(--green);border-color:var(--green);color:#fff;}
+.ans-letter.wrong{background:var(--red);border-color:var(--red);color:#fff;}
+.ans-text{font-size:13px;line-height:1.55;}
+.rationale{border-radius:10px;padding:.75rem 1rem;margin-top:8px;font-size:12px;line-height:1.6;}
+.rationale.correct{background:rgba(0,200,83,.1);border:1.5px solid rgba(0,200,83,.3);color:#A5D6A7;}
+.rationale.wrong{background:rgba(255,214,0,.07);border:1.5px solid rgba(255,214,0,.25);color:#FFE082;}
+.rationale-title{font-family:var(--font-game);font-size:12px;margin-bottom:4px;}
+
+/* ═══════════════════════════════════════════════════════════ MODAL SHEET */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:200;
+  display:flex;align-items:flex-end;justify-content:center;
+}
+.modal-sheet{
+  background:linear-gradient(180deg,#1E2A4A,#16213E);
+  border-radius:20px 20px 0 0;border-top:1.5px solid var(--border);
+  padding:1.25rem;width:100%;max-width:680px;max-height:80vh;overflow-y:auto;
+}
+
+/* ═══════════════════════════════════════════════════════════ SCENE CANVAS */
+.scene-canvas{
+  width:100%;height:290px;border-radius:14px;
+  border:2px solid var(--border);position:relative;overflow:visible;
+  margin:1rem 0;
+  background:linear-gradient(180deg,#0D2137 0%,#1A3A5C 55%,#1E4060 100%);
+  box-shadow:0 8px 32px rgba(0,0,0,.5);
+}
+.or-floor{position:absolute;bottom:0;left:0;right:0;height:45%;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0px,rgba(255,255,255,.025) 1px,transparent 1px,transparent 38px),
+             repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0px,rgba(255,255,255,.025) 1px,transparent 1px,transparent 38px);
+  border-radius:0 0 12px 12px;}
+.or-ceil{position:absolute;top:0;left:0;right:0;height:10px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.06) 30%,rgba(255,255,255,.12) 50%,rgba(255,255,255,.06) 70%,transparent);
+  border-radius:12px 12px 0 0;}
+.or-label{position:absolute;top:8px;left:50%;transform:translateX(-50%);
+  font-family:var(--font-game);font-size:9px;letter-spacing:.15em;color:rgba(255,255,255,.3);white-space:nowrap;pointer-events:none;}
+.or-bed{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:52%;height:50%;border-radius:14px;
+  background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.12);
+  display:flex;align-items:center;justify-content:center;font-size:28px;}
+
+/* Hazard buttons */
+.hbtn{
+  position:absolute;font-family:var(--font-game);font-size:11px;
+  border-radius:9px;padding:5px 10px;z-index:10;cursor:pointer;
+  border:none;line-height:1.3;white-space:nowrap;touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;transition:transform .1s;
+}
+.hbtn:active{transform:scale(.93);}
+.hbtn-default{background:rgba(255,255,255,.11);color:#fff;border:1.5px solid rgba(255,255,255,.22);box-shadow:0 3px 0 rgba(0,0,0,.4);}
+.hbtn-default:hover{border-color:var(--yellow);color:var(--yellow);}
+.hbtn-sel{background:rgba(66,165,245,.22);color:#90CAF9;border:1.5px solid var(--blue);box-shadow:0 3px 0 var(--blue2),0 0 10px rgba(66,165,245,.35);}
+.hbtn-correct{background:rgba(0,200,83,.22);color:var(--green3);border:1.5px solid var(--green);box-shadow:0 3px 0 var(--green2),0 0 10px rgba(0,200,83,.35);}
+.hbtn-wrong{background:rgba(255,68,68,.22);color:var(--red3);border:1.5px solid var(--red);box-shadow:0 3px 0 var(--red2),0 0 10px rgba(255,68,68,.35);}
+.hbtn-missed{background:rgba(255,109,0,.22);color:var(--orange3);border:1.5px solid var(--orange);box-shadow:0 3px 0 var(--orange2),0 0 10px rgba(255,109,0,.35);animation:pmiss 1s infinite;}
+@keyframes pmiss{0%,100%{opacity:1}50%{opacity:.55}}
+
+/* ═══════════════════════════════════════════════════════════ REVIEW */
+.rev-item{border-radius:10px;border:1.5px solid;padding:.7rem 1rem;margin-bottom:8px;display:flex;gap:10px;align-items:flex-start;}
+.rev-item.ok{border-color:rgba(0,200,83,.35);background:rgba(0,200,83,.07);}
+.rev-item.bad{border-color:rgba(255,68,68,.35);background:rgba(255,68,68,.07);}
+.rev-icon{width:24px;height:24px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;font-weight:700;}
+.rev-icon.ok{background:var(--green);color:#fff;}
+.rev-icon.bad{background:var(--red);color:#fff;}
+.htag{font-size:9px;font-weight:800;padding:1px 6px;border-radius:5px;margin-left:5px;vertical-align:middle;}
+.htag-hazard{background:rgba(255,68,68,.25);color:var(--red3);}
+.htag-safe{background:rgba(0,200,83,.2);color:var(--green3);}
+
+/* ═══════════════════════════════════════════════════════════ RAPID RESPONSE */
+.timer-ring{
+  width:70px;height:70px;border-radius:50%;
+  border:3px solid var(--yellow);background:rgba(255,214,0,.1);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.timer-num{font-family:var(--font-game);font-size:22px;line-height:1;color:var(--yellow);}
+.timer-lbl{font-size:9px;color:var(--yellow);opacity:.7;text-transform:uppercase;}
+.timer-ring.urgent{border-color:var(--red);background:rgba(255,68,68,.1);animation:urgpulse 1s infinite;}
+.timer-num.urgent{color:var(--red);}
+.timer-lbl.urgent{color:var(--red);}
+@keyframes urgpulse{0%,100%{box-shadow:0 0 0 0 rgba(255,68,68,.4)}50%{box-shadow:0 0 0 8px rgba(255,68,68,0)}}
+
+.step-picked{
+  border-radius:10px;border:1.5px solid;padding:.65rem 1rem;margin-bottom:6px;
+  display:flex;align-items:flex-start;gap:10px;font-size:13px;
+}
+.step-picked.right{border-color:rgba(0,200,83,.35);background:rgba(0,200,83,.07);}
+.step-picked.wrong-step{border-color:rgba(255,68,68,.35);background:rgba(255,68,68,.07);}
+.step-num{width:24px;height:24px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-family:var(--font-game);font-size:12px;flex-shrink:0;}
+.step-num.right{background:var(--green);color:#fff;}
+.step-num.wrong-step{background:var(--red);color:#fff;}
+
+.step-option{
+  border:1.5px solid var(--border);border-radius:12px;padding:.75rem 1rem;
+  margin-bottom:8px;cursor:pointer;background:var(--card);
+  transition:border-color .15s,background .15s;font-size:13px;text-align:left;width:100%;
+  font-family:var(--font-body);color:#fff;
+}
+.step-option:hover{border-color:rgba(255,214,0,.4);background:rgba(255,214,0,.05);}
+
+/* ═══════════════════════════════════════════════════════════ COMPETENCY */
+.topic-badge{display:inline-flex;align-items:center;font-size:10px;font-weight:800;padding:3px 9px;border-radius:20px;border:1px solid;letter-spacing:.05em;}
+.topic-Fire-triangle{background:rgba(255,68,68,.15);color:var(--red3);border-color:rgba(255,68,68,.3);}
+.topic-Prevention{background:rgba(0,200,83,.15);color:var(--green3);border-color:rgba(0,200,83,.3);}
+.topic-Response{background:rgba(255,109,0,.15);color:var(--orange3);border-color:rgba(255,109,0,.3);}
+.topic-Source-authority{background:rgba(66,165,245,.15);color:var(--blue3);border-color:rgba(66,165,245,.3);}
+.topic-Mitigation{background:rgba(124,77,255,.15);color:#B39DDB;border-color:rgba(124,77,255,.3);}
+
+/* ═══════════════════════════════════════════════════════════ EV SOURCE */
+.ev-src{border:1.5px solid var(--border);border-radius:10px;padding:.75rem 1rem;margin-bottom:8px;background:rgba(255,255,255,.03);}
+.ev-src-title{font-family:var(--font-game);font-size:13px;margin-bottom:4px;}
+.ev-src-sum{font-size:12px;color:var(--muted);line-height:1.5;}
+
+/* ═══════════════════════════════════════════════════════════ ANIM */
+.fade-up{animation:fadeUp .35s ease both;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.particle{position:fixed;pointer-events:none;font-size:15px;animation:prise var(--d) ease-out forwards;z-index:999;opacity:0;}
+@keyframes prise{0%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(-110px) scale(.4);opacity:0}}
+
+/* ═══════════════════════════════════════════════════════════ CHAR ROW */
+.char-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin:.75rem 0;}
+.char-card{flex-shrink:0;width:130px;border:1.5px solid var(--border);border-radius:10px;padding:.7rem;background:var(--card);}
+.char-avatar{font-size:22px;margin-bottom:4px;}
+.char-name{font-family:var(--font-game);font-size:11px;line-height:1.3;margin-bottom:2px;}
+.char-role{font-size:10px;color:var(--red3);margin-bottom:3px;}
+.char-blurb{font-size:10px;color:var(--muted);line-height:1.4;}
+
+/* ═══════════════════════════════════════════════════════════ STICKY FOOTER */
+.sticky-footer{
+  position:sticky;bottom:0;background:linear-gradient(0deg,rgba(26,26,46,.98) 70%,transparent);
+  border-top:1px solid var(--border);padding:.75rem 1rem;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin:0 -1rem;
+}
+
+/* scrollbar */
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:rgba(255,255,255,.04);}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:3px;}
+</style>
+</head>
+<body>
+<div class="app-bg"></div>
+<div id="stars"></div>
+<div class="app">
+  <!-- NAV -->
+  <nav class="nav-bar">
+    <span class="nav-logo">🔥 Fire in the OR</span>
+    <span class="nav-beta">BETA</span>
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="goHome()">Home</button>
+      <button class="nav-tab" onclick="nav('mystery')">Mystery</button>
+      <button class="nav-tab" onclick="nav('rapid')">Rapid</button>
+      <button class="nav-tab" onclick="nav('prevention')">Prevent</button>
+      <button class="nav-tab" onclick="nav('competency')">Competency</button>
+    </div>
+  </nav>
+
+  <!-- PAGES -->
+  <div id="pg-home" class="page active"></div>
+  <div id="pg-mystery" class="page"></div>
+  <div id="pg-rapid" class="page"></div>
+  <div id="pg-prevention" class="page"></div>
+  <div id="pg-competency" class="page"></div>
+
+  <!-- MODAL -->
+  <div id="modal" style="display:none;"></div>
+</div>
+
+<script>
+/* ════════════════════════════════════════════ STARS */
+(function(){
+  const s=document.getElementById('stars');
+  for(let i=0;i<55;i++){
+    const el=document.createElement('div');el.className='star';
+    const sz=Math.random()*2+.8;
+    el.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${2+Math.random()*4}s;animation-delay:${Math.random()*4}s;`;
+    s.appendChild(el);
+  }
+})();
+
+/* ════════════════════════════════════════════ PARTICLES */
+function burst(x,y,emoji,n=5){
+  for(let i=0;i<n;i++){
+    const el=document.createElement('div');el.className='particle';el.textContent=emoji;
+    el.style.cssText=`left:${x+(-18+Math.random()*36)}px;top:${y}px;--d:${.7+Math.random()*.7}s;animation-delay:${Math.random()*.15}s;`;
+    document.body.appendChild(el);setTimeout(()=>el.remove(),1100);
+  }
+}
+function midBurst(emoji,n){burst(window.innerWidth/2,window.innerHeight*.35,emoji,n);}
+
+/* ════════════════════════════════════════════ ROUTING */
+let currentPage='home';
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('pg-'+id).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach((t,i)=>{
+    t.classList.toggle('active',['home','mystery','rapid','prevention','competency'][i]===id);
+  });
+  currentPage=id;window.scrollTo(0,0);
+}
+function nav(id){
+  if(id==='mystery') buildMysteryIndex();
+  else if(id==='rapid') buildRapidIndex();
+  else if(id==='prevention') buildPreventionIndex();
+  else if(id==='competency') buildCompetencyStart();
+  showPage(id);
+}
+function goHome(){buildHome();showPage('home');}
+
+/* ════════════════════════════════════════════ DATA */
+const SOURCES={
+  "aorn-safe-env":{org:"AORN",kind:"Recommended Practice",title:"AORN Guideline for a Safe Environment of Care",summary:"Recommends a fire risk assessment before every procedure and defines roles for reducing ignition, fuel, and oxidizer concurrently present in the sterile field."},
+  "aorn-laser":{org:"AORN",kind:"Recommended Practice",title:"AORN Guideline for Laser Safety",summary:"Specifies use of laser-resistant ETTs, saline-filled cuffs, moistened drapes/sponges near the beam path, and reduced FiO2 when clinically safe."},
+  "apsf-algorithm":{org:"APSF",kind:"Practice Advisory",title:"APSF Operating Room Fire Safety Algorithm",summary:"Stepwise decision tool: assess open O2 delivery, minimize FiO2 to ideally <30%, allow prep to dry, and coordinate ignition-source use with anesthesia professional."},
+  "asa-advisory":{org:"ASA",kind:"Practice Advisory",title:"ASA Practice Advisory — Prevention and Management of OR Fires",summary:"For high-risk procedures, titrate FiO2 to lowest safe level, avoid N2O, and pause ignition use around O2 delivery changes."},
+  "asa-airway-fire":{org:"ASA",kind:"Practice Advisory",title:"ASA Airway Fire Response Sequence",summary:"Stop ventilation, disconnect circuit, remove ETT, pour saline into airway, then re-establish ventilation with room air and inspect the airway."},
+  "tjc-sea-29":{org:"TJC",kind:"Accreditation",title:"TJC Sentinel Event Alert #29 — Preventing Surgical Fires",summary:"Expects fire risk assessment, time-out discussion, staff competency, and a rehearsed response plan."},
+  "fda-prep":{org:"FDA",kind:"Device Safety",title:"FDA Preventing Surgical Fires — Alcohol-based Prep Solutions",summary:"Allow alcohol-based skin preps to dry fully per manufacturer IFU and prevent pooling beneath the patient or drapes."},
+  "policy-timeout":{org:"POLICY",kind:"Facility Policy",title:"Facility Fire Risk Time-Out Policy",summary:"Integrates a fire risk score into the surgical time-out and designates role-based responses."}
+};
+function srcChip(id){const s=SOURCES[id];if(!s)return'';return`<span class="src src-${s.org}">${s.org}</span>`;}
+function srcBlock(ids){return`<div style="margin-top:6px;">${ids.map(srcChip).join('')}</div>`;}
+function evSrc(id){const s=SOURCES[id];if(!s)return'';return`<div class="ev-src"><div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;"><span class="src src-${s.org}">${s.org}</span><span style="font-size:10px;color:var(--muted);">${s.kind}</span></div><div class="ev-src-title">${s.title}</div><div class="ev-src-sum">${s.summary}</div></div>`;}
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+
+/* ════════════════════════════════════════════ CASES DATA */
+const CASES=[
+  {
+    id:"airway-01",title:"The Spark at 9:42",subtitle:"Airway Fire — Tonsillectomy under ESU",
+    fireType:"airway",difficulty:"Intermediate",estMinutes:12,orgs:["ASA","APSF","AORN","TJC"],
+    synopsis:"A 14-year-old undergoing tonsillectomy. Monopolar ESU was activated near the posterior pharynx. Moments later, a flash and smoke from the airway.",
+    objectives:["Identify the three components of the OR fire triangle in an upper-airway case.","Apply APSF and ASA recommendations on FiO2 titration above the xiphoid.","Sequence the correct airway-fire emergency response.","Differentiate ASA practice advisory language from TJC accreditation expectations."],
+    characters:[
+      {name:"Jordan Reyes, BSN, RN",role:"Circulator RN",avatar:"🧑‍⚕️",blurb:"Documented the time-out. Noticed the fire risk score but did not verbalize it."},
+      {name:"Marco Alvarez, CST",role:"Scrub Tech",avatar:"🧤",blurb:"Handed off the active ESU pencil. Draping covered the patient's chest and face."},
+      {name:"Dr. Patel",role:"ENT Surgeon",avatar:"🩺",blurb:"Requested ESU on coag at 25. Asked anesthesia for '100% oxygen, please.'"},
+      {name:"Dr. Nguyen, CRNA",role:"Anesthesia",avatar:"💨",blurb:"Delivered open-system O2 at FiO2 1.0 at the surgeon's request."},
+      {name:"Sam (Orientee)",role:"Orientee RN",avatar:"🧑‍🎓",blurb:"Noted 'prep looked wet still' but didn't escalate."}
+    ],
+    clues:[
+      {id:"cl1",label:"Time-out checklist",detail:"Fire risk assessment box checked 'High' but the team did not verbally announce the score or mitigation plan.",category:"Documentation",tags:[],sources:["tjc-sea-29","policy-timeout"]},
+      {id:"cl2",label:"ESU settings",detail:"Monopolar coag 25W, active tip used within 2 cm of the ETT cuff area.",category:"Equipment",tags:["ignition"],sources:["aorn-safe-env"]},
+      {id:"cl3",label:"Oxygen delivery",detail:"Open-circuit FiO2 1.0 via uncuffed ETT; no request to titrate down before activating ESU.",category:"Equipment",tags:["oxidizer"],sources:["apsf-algorithm","asa-advisory"]},
+      {id:"cl4",label:"Draping pattern",detail:"Drapes tented over the face creating an O2-enriched micro-environment at the surgical field.",category:"Setup",tags:["oxidizer","fuel"],sources:["aorn-safe-env"]},
+      {id:"cl5",label:"Dr. Patel's call",detail:"'Give me 100% O2' — no pause, no confirmation, ESU activated within 10 seconds.",category:"Dialogue",tags:["oxidizer","ignition"],speaker:"Dr. Patel",sources:["asa-advisory","apsf-algorithm"]},
+      {id:"cl6",label:"Dr. Nguyen's note",detail:"Anesthesia complied without suggesting titration or a wait period before ignition use.",category:"Dialogue",tags:["oxidizer"],speaker:"Dr. Nguyen, CRNA",sources:["apsf-algorithm"]},
+      {id:"cl7",label:"Throat pack",detail:"Dry gauze throat pack in place; not moistened.",category:"Setup",tags:["fuel"],sources:["aorn-laser"]},
+      {id:"cl8",label:"Orientee's comment",detail:"'The prep by the neck still looked wet' — alcohol-based prep not fully dry.",category:"Dialogue",tags:["fuel"],speaker:"Sam",sources:["fda-prep"]},
+      {id:"cl9",label:"Timing log",detail:"Skin prep → incision time: 2 minutes 10 seconds. Manufacturer IFU: 3 minutes minimum.",category:"Timing",tags:["fuel"],sources:["fda-prep"]}
+    ],
+    questions:[
+      {id:"q1",prompt:"Which combination ignited the fire?",subtitle:"Identify the fire triangle elements at ignition.",options:[
+        {id:"a",text:"ESU (ignition) + dry gauze & drapes (fuel) + FiO2 1.0 open-system O2 (oxidizer)",correct:true,rationale:"All three fire-triangle elements converged above the xiphoid: active monopolar ESU, combustible dry gauze/drapes, and an oxygen-enriched atmosphere.",sources:["apsf-algorithm","asa-advisory","aorn-safe-env"]},
+        {id:"b",text:"Static electricity + alcohol prep + room air",correct:false,rationale:"Static from drapes is uncommon and room air alone would not produce this ignition profile. The ESU was the clear ignition source.",sources:["apsf-algorithm"]},
+        {id:"c",text:"Laser + saline + N2O",correct:false,rationale:"No laser was in use and no N2O delivered. This case centered on monopolar ESU with high FiO2.",sources:[]}
+      ]},
+      {id:"q2",prompt:"What should have been done to prevent this fire?",options:[
+        {id:"a",text:"Titrate FiO2 to lowest safe level (<30%), allow prep to dry per IFU, moisten the throat pack, and pause before ESU activation.",correct:true,rationale:"APSF algorithm and ASA advisory both recommend minimizing oxidizer concentration when an ignition source will be used near an O2-enriched field above the xiphoid.",sources:["apsf-algorithm","asa-advisory","fda-prep","aorn-laser"]},
+        {id:"b",text:"Increase FiO2 to ensure patient oxygenation during cautery.",correct:false,rationale:"This is the opposite of the recommendation. High FiO2 near an ignition source above the xiphoid is the core preventable risk.",sources:["apsf-algorithm","asa-advisory"]},
+        {id:"c",text:"Switch to bipolar only and skip the fire risk time-out.",correct:false,rationale:"While bipolar reduces ignition risk, omitting the fire risk time-out contradicts TJC accreditation expectations.",sources:["tjc-sea-29","policy-timeout"]}
+      ]},
+      {id:"q3",prompt:"First emergency action for an airway fire?",options:[
+        {id:"a",text:"Stop ventilation and disconnect the breathing circuit",correct:true,rationale:"The ASA airway-fire sequence begins with stopping ventilation and disconnecting the circuit to cut off the oxidizer, then remove the ETT, pour saline, and resume ventilation with room air.",sources:["asa-airway-fire"]},
+        {id:"b",text:"Call a code and continue ventilating on 100% O2",correct:false,rationale:"Continuing O2 delivery feeds the fire. Ventilation must be stopped and the circuit disconnected first.",sources:["asa-airway-fire"]},
+        {id:"c",text:"Pour saline into the airway first, then disconnect",correct:false,rationale:"Saline follows circuit disconnection and ETT removal per the ASA sequence. Reversing the order keeps the oxidizer supply active.",sources:["asa-airway-fire"]}
+      ]},
+      {id:"q4",prompt:"Which authority document most directly names the airway-fire response sequence?",options:[
+        {id:"a",text:"ASA Practice Advisory",correct:true,rationale:"The ASA Practice Advisory on OR fires provides the canonical airway-fire response sequence. Practice advisories are expert-consensus guidance — authoritative but not a binding standard.",sources:["asa-airway-fire","asa-advisory"]},
+        {id:"b",text:"FDA Regulation",correct:false,rationale:"FDA issues safety communications on surgical fires but the airway-fire response sequence is the ASA advisory's domain.",sources:["fda-prep"]},
+        {id:"c",text:"Facility Policy only",correct:false,rationale:"Facility policy should incorporate the ASA sequence but does not originate it.",sources:["policy-timeout"]}
+      ]}
+    ],
+    debriefSummary:"This was a preventable airway fire. The ignition source (monopolar ESU) was used in an O2-enriched field above the xiphoid, over combustible dry materials, with prep that had not fully dried. The team completed the checklist but did not verbalize the fire risk or coordinate oxidizer titration. Correct response: stop ventilation → disconnect circuit → remove ETT → saline into airway → resume with room air → inspect airway."
+  },
+  {
+    id:"equipment-01",title:"Something's Burning in Tower Two",subtitle:"Equipment Fire — Light source overheats on drape",
+    fireType:"equipment",difficulty:"Beginner",estMinutes:6,orgs:["AORN","FDA","TJC"],
+    synopsis:"Mid-case, a fiber-optic light cable was set on a drape while the light source stayed on. Smoke, then flame.",
+    objectives:["Recognize the fire risk of active light cables resting on drapes or linens.","Identify role-based actions for an equipment fire away from the patient."],
+    characters:[],
+    clues:[
+      {id:"cl1",label:"Light cable position",detail:"Fiber-optic cable resting on a blue drape with the light source still on — temperature at contact point exceeded 100°C.",category:"Equipment",tags:["ignition","fuel"],sources:["aorn-safe-env"]},
+      {id:"cl2",label:"Standby mode",detail:"Light source had a standby mode but it was not engaged.",category:"Equipment",tags:["ignition"],sources:["aorn-safe-env"]},
+      {id:"cl3",label:"Smoke observed",detail:"Circulator noted faint blue smoke from the drape ~45 seconds after the cable was set down.",category:"Environment",tags:["fuel"],sources:[]},
+      {id:"cl4",label:"No verbal handoff",detail:"No verbal alert was given when the scrub set the cable down. Standard practice is to announce and move to a holder.",category:"Dialogue",tags:[],sources:["aorn-safe-env"]}
+    ],
+    questions:[
+      {id:"q1",prompt:"Correct first action for an equipment fire away from the patient?",options:[
+        {id:"a",text:"Remove burning material, smother or extinguish, and isolate the device from power.",correct:true,rationale:"For equipment fires, remove/contain burning material, use CO2 extinguisher if needed, and disconnect the device per AORN guidance.",sources:["aorn-safe-env"]},
+        {id:"b",text:"Turn up room air conditioning to dissipate smoke.",correct:false,rationale:"Ventilation changes do not extinguish fire and can spread smoke. Address the source first.",sources:[]},
+        {id:"c",text:"Continue the procedure and call facilities management.",correct:false,rationale:"Continuing the procedure while smoke/fire is present endangers the patient and team.",sources:["aorn-safe-env"]}
+      ]}
+    ],
+    debriefSummary:"Active light cables must never rest on drapes. This equipment fire was preventable by using standby mode and placing the cable in a designated holder. Facility equipment checks should include intact cables and standby mode when not in use."
+  },
+  {
+    id:"lap-01",title:"Trocar, Gas, and a Spark",subtitle:"Laparoscopic Fire — Bowel gas ignition during ESU",
+    fireType:"laparoscopic",difficulty:"Advanced",estMinutes:7,orgs:["AORN","APSF"],
+    synopsis:"During a lap chole, monopolar ESU was activated near an area of suspected bowel injury; a flash inside the abdomen followed.",
+    objectives:["Recognize enteric/bowel gas (methane, hydrogen) as a laparoscopic fuel source.","Apply recommendations on ESU settings and gas management inside a body cavity."],
+    characters:[],
+    clues:[
+      {id:"cl1",label:"Suspected bowel injury",detail:"Inadvertent enterotomy was suspected — enteric gas (methane, hydrogen) may have been released into the peritoneal cavity.",category:"Environment",tags:["fuel"],sources:["aorn-safe-env"]},
+      {id:"cl2",label:"Monopolar ESU activated",detail:"Surgeon activated monopolar cautery in proximity to the suspected injury site without switching to bipolar.",category:"Equipment",tags:["ignition"],sources:["aorn-safe-env"]},
+      {id:"cl3",label:"CO2 insufflation",detail:"Abdomen was insufflated with CO2 — non-combustible — but pockets of enteric gas could co-exist near the injury.",category:"Setup",tags:[],sources:[]},
+      {id:"cl4",label:"Flash via scope",detail:"Laparoscopic camera captured a brief visible flash at the site of ESU activation consistent with gas ignition.",category:"Equipment",tags:["ignition","fuel"],sources:["aorn-safe-env"]}
+    ],
+    questions:[
+      {id:"q1",prompt:"What made this laparoscopic fire possible?",options:[
+        {id:"a",text:"Enteric gas (fuel) + monopolar ESU (ignition) inside an insufflated body cavity.",correct:true,rationale:"Laparoscopic fires are rare but documented when combustible enteric gases meet an ignition source. AORN supports vigilance with ESU settings and recognition of bowel injury.",sources:["aorn-safe-env"]},
+        {id:"b",text:"CO2 insufflation alone ignited the abdomen.",correct:false,rationale:"CO2 is non-combustible. The combustible element was enteric gas from the suspected bowel injury.",sources:[]},
+        {id:"c",text:"High FiO2 delivered into the abdomen via trocar.",correct:false,rationale:"O2 is not delivered into the abdomen during standard laparoscopy. The fuel source was enteric gas.",sources:[]}
+      ]}
+    ],
+    debriefSummary:"Laparoscopic fires require fuel (enteric gas), ignition (ESU/laser), and time. Early recognition of bowel injury and ESU stewardship reduce risk. Consider switching to bipolar or reducing energy when bowel injury is suspected."
+  }
+];
+
+/* ════════════════════════════════════════════ DRILLS DATA */
+const DRILLS=[
+  {
+    id:"drill-airway",title:"Airway fire — first 60 seconds",fireType:"airway",secondsPerStep:12,
+    scenario:"Tonsillectomy. Flash and smoke from the airway during ESU use with FiO2 1.0.",
+    steps:[
+      {id:"s1",text:"Stop ventilation",rationale:"Cuts oxidizer flow. First action in the ASA airway-fire sequence.",sources:["asa-airway-fire"]},
+      {id:"s2",text:"Disconnect the breathing circuit",rationale:"Removes the oxygen supply path before manipulating the airway.",sources:["asa-airway-fire"]},
+      {id:"s3",text:"Remove the endotracheal tube",rationale:"Eliminates the burning fuel from the airway.",sources:["asa-airway-fire"]},
+      {id:"s4",text:"Pour saline into the airway",rationale:"Extinguishes residual embers in airway tissue.",sources:["asa-airway-fire"]},
+      {id:"s5",text:"Resume ventilation with room air, then inspect the airway",rationale:"Restores oxygenation with the lowest safe FiO2 and assesses thermal injury.",sources:["asa-airway-fire","asa-advisory"]}
+    ]
+  },
+  {
+    id:"drill-patient",title:"Fire on the patient — surgical field",fireType:"surgical-field",secondsPerStep:12,
+    scenario:"Drape ignites near the surgical field during ESU use with prep that hadn't fully dried.",
+    steps:[
+      {id:"s1",text:"Stop the flow of all airway gases",rationale:"Removing the oxidizer is the first priority for any fire on or near the patient.",sources:["asa-advisory","apsf-algorithm"]},
+      {id:"s2",text:"Remove burning drapes and materials from the patient",rationale:"Eliminates the fuel feeding the fire.",sources:["aorn-safe-env"]},
+      {id:"s3",text:"Extinguish with saline or smother; use CO2 extinguisher if needed",rationale:"Saline/smothering controls field fires; CO2 is the recommended extinguisher class for OR fires.",sources:["aorn-safe-env"]},
+      {id:"s4",text:"Assess the patient for injury and resume care with lowest safe FiO2",rationale:"Reassess airway, skin, and oxygenation; titrate oxygen back per APSF algorithm.",sources:["apsf-algorithm","asa-advisory"]},
+      {id:"s5",text:"Activate facility emergency response and preserve evidence",rationale:"Notify charge/administration, sequester equipment, and follow facility reporting policy.",sources:["tjc-sea-29","policy-timeout"]}
+    ]
+  },
+  {
+    id:"drill-equipment",title:"Equipment fire — away from patient",fireType:"equipment",secondsPerStep:12,
+    scenario:"Light cable on a drape ignites in the back table area.",
+    steps:[
+      {id:"s1",text:"Disconnect the device from power",rationale:"Removes the ignition source at its origin.",sources:["aorn-safe-env"]},
+      {id:"s2",text:"Remove or contain burning material",rationale:"Limits fuel and protects the sterile field and patient.",sources:["aorn-safe-env"]},
+      {id:"s3",text:"Extinguish with CO2 extinguisher if needed",rationale:"CO2 is the recommended extinguishing agent for OR equipment fires.",sources:["aorn-safe-env"]},
+      {id:"s4",text:"Sequester the device and notify biomed/charge nurse",rationale:"Preserves the device for investigation per TJC environment-of-care expectations.",sources:["tjc-sea-29","policy-timeout"]}
+    ]
+  }
+];
+
+/* ════════════════════════════════════════════ PREVENTION SCENES */
+const SCENES=[
+  {
+    id:"scene-head-neck",title:"Head & Neck Case",subtitle:"Tonsillectomy — High Fire Risk",
+    emoji:"🔪",bgColor:"linear-gradient(135deg,#7F0000,#C62828)",riskLevel:"High",riskCls:"pill-red",
+    brief:"A 14-year-old is draped and ready. Anesthesia has open O2 running. Identify every fire hazard before the first cut.",
+    hazards:[
+      {id:"h1",label:"FiO2 1.0 Open O2",lx:52,ty:42,isHazard:true,detail:"100% oxygen via open mask under drapes near surgical site.",rationale:"Above-xiphoid use of ignition sources with FiO2 >30% is the primary driver of OR fires. Titrate to lowest safe level.",sources:["apsf-algorithm","asa-advisory"]},
+      {id:"h2",label:"Wet Prep Pooling",lx:250,ty:192,isHazard:true,detail:"Alcohol-based prep pooled below the neck — only 90 sec since application.",rationale:"FDA requires prep to dry fully per manufacturer IFU. Pooled prep is a documented fire cause.",sources:["fda-prep"]},
+      {id:"h3",label:"Tented Drapes",lx:175,ty:98,isHazard:true,detail:"Drapes tent over the face, trapping O2 near the surgical field.",rationale:"Tented drapes create an oxygen-enriched micro-atmosphere.",sources:["aorn-safe-env","apsf-algorithm"]},
+      {id:"h4",label:"ESU on Drape",lx:400,ty:106,isHazard:true,detail:"ESU pencil resting on a sterile drape — no holster in use.",rationale:"AORN recommends holstering active ignition devices when not in use.",sources:["aorn-safe-env"]},
+      {id:"h5",label:"Dry Throat Pack",lx:258,ty:66,isHazard:true,detail:"Dry gauze throat pack — not moistened before placement.",rationale:"Moistened packing reduces fuel availability near the airway.",sources:["aorn-laser"]},
+      {id:"h6",label:"Risk Not Verbalized",lx:45,ty:232,isHazard:true,detail:"Time-out form checked 'High' fire risk but team did not verbally announce it.",rationale:"TJC expects fire risk results to be verbalized at time-out.",sources:["tjc-sea-29","policy-timeout"]},
+      {id:"d1",label:"Saline Basin ✓",lx:495,ty:42,isHazard:false,detail:"Sterile saline basin at the back table.",rationale:"Saline at hand is recommended — part of the response kit, not a hazard.",sources:["asa-airway-fire"]},
+      {id:"d2",label:"Pulse Ox ✓",lx:108,ty:248,isHazard:false,detail:"Standard monitoring probe.",rationale:"Standard monitoring — not a fire hazard.",sources:[]},
+      {id:"d3",label:"Suction ✓",lx:462,ty:242,isHazard:false,detail:"Suction system running normally.",rationale:"Suction is not a fire hazard in this context.",sources:[]}
+    ],
+    interventions:[
+      {id:"i1",hazardLabel:"FiO2 1.0 Open O2",emoji:"💨",prompt:"Anesthesia is running FiO2 1.0 open O2 under the drapes. Correct intervention before ESU activation?",options:[
+        {id:"a",text:"Ask anesthesia to titrate FiO2 to the lowest clinically acceptable level (<30%) and wait at least 1 minute before using ESU.",correct:true,rationale:"APSF algorithm and ASA advisory require minimizing oxidizer concentration above the xiphoid before any ignition source is activated.",sources:["apsf-algorithm","asa-advisory"]},
+        {id:"b",text:"Proceed with ESU immediately — the surgical need outweighs the risk.",correct:false,rationale:"Clinical urgency does not override fire prevention. The pause to titrate takes seconds.",sources:["apsf-algorithm"]},
+        {id:"c",text:"Switch the patient to room air entirely before any surgery begins.",correct:false,rationale:"Full removal of supplemental O2 may be clinically unsafe. Titration to lowest safe level, not complete removal.",sources:["asa-advisory"]}
+      ]},
+      {id:"i2",hazardLabel:"Wet Prep Pooling",emoji:"🧴",prompt:"Alcohol prep was applied 90 seconds ago and is visibly pooled below the neck. What should happen now?",options:[
+        {id:"a",text:"Delay draping and incision until prep has dried fully per manufacturer IFU (minimum 3 min on hairless skin).",correct:true,rationale:"FDA guidance specifically cites pooled or insufficiently dried alcohol-based prep as a recurring cause of surgical fires.",sources:["fda-prep"]},
+        {id:"b",text:"Wipe the pooled area with a dry sponge and proceed.",correct:false,rationale:"Wiping may smear rather than remove the prep and does not ensure full evaporation.",sources:["fda-prep"]},
+        {id:"c",text:"It has been long enough — proceed to draping.",correct:false,rationale:"90 seconds does not meet the typical 3-minute IFU minimum on hairless skin.",sources:["fda-prep"]}
+      ]},
+      {id:"i3",hazardLabel:"ESU on Drape",emoji:"⚡",prompt:"The ESU pencil is resting on a drape between uses. Correct action?",options:[
+        {id:"a",text:"Place the active electrode in a non-conductive holster whenever it is not in the surgeon's hand.",correct:true,rationale:"AORN recommends holstering active ignition devices to prevent inadvertent contact with fuel.",sources:["aorn-safe-env"]},
+        {id:"b",text:"Hand the ESU back to the surgeon to hold at all times.",correct:false,rationale:"Impractical and not the standard recommendation.",sources:["aorn-safe-env"]},
+        {id:"c",text:"Turn the ESU generator off between uses.",correct:false,rationale:"Powering down is disruptive. Holstering the active tip is the practical solution.",sources:["aorn-safe-env"]}
+      ]}
+    ]
+  },
+  {
+    id:"scene-equipment",title:"Equipment Fire Risk",subtitle:"Back Table — Light Cable Hazard",
+    emoji:"🔦",bgColor:"linear-gradient(135deg,#BF360C,#E64A19)",riskLevel:"Moderate",riskCls:"pill-orange",
+    brief:"Mid-case lap chole. Identify fire hazards in the back table and equipment setup before they become a problem.",
+    hazards:[
+      {id:"h1",label:"Light Cable on Drape",lx:388,ty:78,isHazard:true,detail:"Fiber-optic cable on a blue drape; light source at full power.",rationale:"Active light cables on linens can ignite drapes within seconds.",sources:["aorn-safe-env"]},
+      {id:"h2",label:"Standby Mode Off",lx:478,ty:168,isHazard:true,detail:"Light source shows 'Active' — no standby engaged when cable is not in scope.",rationale:"Standby mode reduces output to near-zero, eliminating the ignition risk.",sources:["aorn-safe-env"]},
+      {id:"h3",label:"Dry Lap Sponge",lx:318,ty:158,isHazard:true,detail:"Dry lap sponge placed adjacent to the light cable on the back table.",rationale:"Dry linens near an active light cable create an easy fuel pathway.",sources:["aorn-safe-env"]},
+      {id:"h4",label:"No Verbal Handoff",lx:168,ty:208,isHazard:true,detail:"Scrub set the cable down without announcing it to the team.",rationale:"Standard practice: verbalize when setting down any active device.",sources:["aorn-safe-env","policy-timeout"]},
+      {id:"d1",label:"CO2 Extinguisher ✓",lx:52,ty:52,isHazard:false,detail:"CO2 extinguisher mounted inside the OR door.",rationale:"CO2 extinguisher is the recommended class for OR fires — not a hazard.",sources:["aorn-safe-env"]},
+      {id:"d2",label:"Instrument Count ✓",lx:72,ty:238,isHazard:false,detail:"Instrument count in progress.",rationale:"Safety protocol — not a fire hazard.",sources:[]},
+      {id:"d3",label:"Bipolar Holstered ✓",lx:238,ty:68,isHazard:false,detail:"Bipolar forceps properly holstered.",rationale:"Correctly holstered — correct behavior.",sources:["aorn-safe-env"]}
+    ],
+    interventions:[
+      {id:"i1",hazardLabel:"Light Cable on Drape",emoji:"🔦",prompt:"Fiber-optic cable resting on a drape with the light source at full power. What should be done immediately?",options:[
+        {id:"a",text:"Remove the cable from the drape and place in a cable holder, or engage standby mode on the light source.",correct:true,rationale:"AORN: active light cables must never rest on drapes. Standby mode or a cable holder eliminates the ignition risk.",sources:["aorn-safe-env"]},
+        {id:"b",text:"Place a saline-soaked sponge under the cable tip.",correct:false,rationale:"Wet sponges are not a substitute for removing the cable from the fuel source.",sources:["aorn-safe-env"]},
+        {id:"c",text:"Continue — the drape is thick enough to absorb the heat.",correct:false,rationale:"Drape ignition from light cables has occurred in documented cases. Drape thickness does not prevent ignition.",sources:["aorn-safe-env"]}
+      ]},
+      {id:"i2",hazardLabel:"Dry Lap Sponge",emoji:"🧻",prompt:"A dry lap sponge is on the back table next to the active light cable. Correct action?",options:[
+        {id:"a",text:"Move the lap sponge away from the light cable so no dry linens are within contact range of the active tip.",correct:true,rationale:"Eliminating fuel proximity to the ignition source is a core OR fire prevention principle.",sources:["aorn-safe-env"]},
+        {id:"b",text:"Dampen the sponge with saline to reduce ignition risk.",correct:false,rationale:"Moistening reduces but does not eliminate risk. Move the sponge away.",sources:["aorn-safe-env"]},
+        {id:"c",text:"Leave it — the sponge is not close enough to matter.",correct:false,rationale:"Back table conditions change rapidly. Keep fuel away from active ignition devices.",sources:["aorn-safe-env"]}
+      ]}
+    ]
+  }
+];
+
+/* ════════════════════════════════════════════ COMPETENCY BANK */
+const COMPETENCY_BANK=[
+  {id:"k1",topic:"Fire triangle",prompt:"Which trio names the OR fire triangle?",options:[
+    {id:"a",text:"Ignition + Fuel + Oxidizer",correct:true},{id:"b",text:"Heat + Spark + Smoke",correct:false},{id:"c",text:"Drapes + ESU + Suction",correct:false}
+  ],rationale:"All three must be present at the same time and place for an OR fire. Removing any one prevents ignition.",sources:["aorn-safe-env","apsf-algorithm"]},
+  {id:"k2",topic:"Prevention",prompt:"When using an ignition source above the xiphoid with open O2 delivery, FiO2 should be:",options:[
+    {id:"a",text:"Titrated to the lowest clinically safe level (ideally <30%)",correct:true},{id:"b",text:"Increased to 100% for safety margin",correct:false},{id:"c",text:"Held at 60% as a default",correct:false}
+  ],rationale:"APSF algorithm and ASA advisory both recommend titrating oxidizer to the lowest safe level for high-risk above-xiphoid cases.",sources:["apsf-algorithm","asa-advisory"]},
+  {id:"k3",topic:"Response",prompt:"First action in an airway fire?",options:[
+    {id:"a",text:"Stop ventilation and disconnect the breathing circuit",correct:true},{id:"b",text:"Pour saline into the airway",correct:false},{id:"c",text:"Increase oxygen to support the patient",correct:false}
+  ],rationale:"Stopping ventilation and disconnecting the circuit removes the oxidizer — the first step of the ASA airway-fire sequence.",sources:["asa-airway-fire"]},
+  {id:"k4",topic:"Source authority",prompt:"TJC Sentinel Event Alert on surgical fires functions as which kind of authority?",options:[
+    {id:"a",text:"Accreditation expectation",correct:true},{id:"b",text:"Federal regulation",correct:false},{id:"c",text:"Manufacturer instructions for use",correct:false}
+  ],rationale:"TJC alerts drive accreditation expectations — surveyed and tied to accreditation status, distinct from federal regulation.",sources:["tjc-sea-29"]},
+  {id:"k5",topic:"Prevention",prompt:"Per FDA guidance, alcohol-based skin prep must:",options:[
+    {id:"a",text:"Dry fully per the manufacturer's IFU and not pool under the patient",correct:true},{id:"b",text:"Be wiped off before draping",correct:false},{id:"c",text:"Always dry within 60 seconds",correct:false}
+  ],rationale:"FDA explicitly cites pooled or insufficiently dried alcohol prep as a recurring fire cause; follow IFU dry time.",sources:["fda-prep"]},
+  {id:"k6",topic:"Response",prompt:"Recommended extinguisher class for an OR equipment fire is:",options:[
+    {id:"a",text:"CO2 extinguisher",correct:true},{id:"b",text:"Water-only extinguisher",correct:false},{id:"c",text:"Dry chemical (ABC) on patient",correct:false}
+  ],rationale:"AORN recommends CO2 for OR fires; dry-chemical residue is harmful in the sterile field and water conducts current with energized devices.",sources:["aorn-safe-env"]},
+  {id:"k7",topic:"Mitigation",prompt:"After a fire is extinguished, which action is required?",options:[
+    {id:"a",text:"Sequester involved equipment, notify leadership, document, and debrief",correct:true},{id:"b",text:"Discard equipment immediately to clear the room",correct:false},{id:"c",text:"Resume the case without escalation",correct:false}
+  ],rationale:"TJC environment-of-care expectations and facility policy require preservation of equipment, escalation, documentation, and team debrief.",sources:["tjc-sea-29","policy-timeout"]},
+  {id:"k8",topic:"Fire triangle",prompt:"In a laparoscopic fire, the most likely fuel source is:",options:[
+    {id:"a",text:"Enteric gases (e.g., methane, hydrogen) from bowel injury",correct:true},{id:"b",text:"CO2 used for insufflation",correct:false},{id:"c",text:"Saline irrigation",correct:false}
+  ],rationale:"CO2 is non-combustible. Documented laparoscopic fires involve combustible enteric gases meeting an ignition source.",sources:["aorn-safe-env"]},
+  {id:"k9",topic:"Source authority",prompt:"An ASA Practice Advisory differs from a regulation because it:",options:[
+    {id:"a",text:"Provides expert-consensus guidance, not a legally binding rule",correct:true},{id:"b",text:"Is enforced by federal inspectors",correct:false},{id:"c",text:"Replaces facility policy",correct:false}
+  ],rationale:"Practice advisories carry strong professional weight but are not regulations. Knowing the difference matters for competency.",sources:["asa-advisory"]},
+  {id:"k10",topic:"Prevention",prompt:"Best handling of an active ESU pencil between uses?",options:[
+    {id:"a",text:"Holster the active electrode in a non-conductive holster",correct:true},{id:"b",text:"Rest it on the drape close to the field",correct:false},{id:"c",text:"Hand it to the surgeon for safekeeping",correct:false}
+  ],rationale:"AORN recommends holstering active ignition devices to remove ignition over fuel — a core preventable risk.",sources:["aorn-safe-env"]}
+];
+
+/* ════════════════════════════════════════════ HOME */
+function buildHome(){
+  const el=document.getElementById('pg-home');
+  el.innerHTML=`
+    <div class="hero fade-up">
+      <div class="hero-fire">🔥 FIRE IN THE OR 🔥</div>
+      <div class="hero-sub">PERIOPERATIVE FIRE SAFETY TRAINING</div>
+      <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:1rem 0;">
+        <span class="src src-AORN">AORN</span><span class="src src-APSF">APSF</span><span class="src src-ASA">ASA</span><span class="src src-TJC">TJC</span><span class="src src-FDA">FDA</span>
+      </div>
+      <p style="font-size:13px;color:var(--muted);max-width:420px;margin:0 auto;line-height:1.7;">Mystery cases · rapid response drills · hazard spotting · competency validation. All backed by real perioperative fire safety guidance.</p>
+    </div>
+    <div class="mode-grid">
+      <div class="mode-card fade-up" onclick="nav('mystery')" style="animation-delay:.05s">
+        <span class="mode-icon">🔍</span>
+        <div class="mode-name">Story Mystery</div>
+        <div class="mode-desc">Investigate full OR fire cases — collect clues, build the fire triangle, make the call.</div>
+        <div style="margin-top:4px;"><span class="pill pill-red" style="font-size:10px;">3 cases</span></div>
+      </div>
+      <div class="mode-card fade-up" onclick="nav('rapid')" style="animation-delay:.1s">
+        <span class="mode-icon">⏱️</span>
+        <div class="mode-name">Rapid Response</div>
+        <div class="mode-desc">Timed emergency drills. Sequence the correct steps under pressure.</div>
+        <div style="margin-top:4px;"><span class="pill pill-orange" style="font-size:10px;">3 drills</span></div>
+      </div>
+      <div class="mode-card fade-up" onclick="nav('prevention')" style="animation-delay:.15s">
+        <span class="mode-icon">🛡️</span>
+        <div class="mode-name">Prevention</div>
+        <div class="mode-desc">Spot hazards in the OR scene before incision, then choose the right intervention.</div>
+        <div style="margin-top:4px;"><span class="pill pill-green" style="font-size:10px;">2 scenarios</span></div>
+      </div>
+      <div class="mode-card fade-up" onclick="nav('competency')" style="animation-delay:.2s">
+        <span class="mode-icon">🏆</span>
+        <div class="mode-name">Competency</div>
+        <div class="mode-desc">10-question knowledge validation across all fire-safety domains. Pass at 80%.</div>
+        <div style="margin-top:4px;"><span class="pill pill-purple" style="font-size:10px;">Pass at 80%</span></div>
+      </div>
+    </div>
+    <div class="card card-gold" style="font-size:12px;color:var(--muted);line-height:1.6;text-align:center;">
+      📋 Educational content aligned to AORN, APSF, ASA, TJC, and FDA public guidance.<br>Always defer to current guidance and your facility policy.
+    </div>
+  `;
+}
+
+/* ═══════════════════════════════════════════ MYSTERY MODE */
+let ms={caseId:null,foundClues:new Set(),shuffledQ:[],shuffledOpts:{},qIdx:0,revealed:null,answers:{},score:0};
+
+function buildMysteryIndex(){
+  const el=document.getElementById('pg-mystery');
+  el.innerHTML=`
+    <div style="padding-top:1rem;" class="fade-up">
+      <div class="game-title" style="font-size:24px;margin-bottom:4px;">🔍 Story Mystery</div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:1.25rem;">Investigate OR fire cases. Collect clues, identify the fire triangle, make the accusation.</p>
+      <div class="section-label">Case Files</div>
+      ${CASES.map((c,i)=>{
+        const bgs={airway:'case-banner-airway',equipment:'case-banner-equipment',laparoscopic:'case-banner-laparoscopic'};
+        const emojis={airway:'🔥',equipment:'🔌',laparoscopic:'🔬'};
+        const diffs={Beginner:'pill-green',Intermediate:'pill-orange',Advanced:'pill-red'};
+        return `<div class="card card-click fade-up" onclick="openCase('${c.id}')" style="animation-delay:${i*.08}s">
+          <div class="case-banner ${bgs[c.fireType]}"><span class="case-banner-emoji">${emojis[c.fireType]||'🔥'}</span></div>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+            <span class="pill ${diffs[c.difficulty]}" style="font-size:10px;">${c.difficulty}</span>
+            <span style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;">${c.fireType} fire</span>
+          </div>
+          <div class="game-title" style="font-size:17px;margin-bottom:3px;">${c.title}</div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:6px;">${c.subtitle}</div>
+          <p style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:8px;">${c.synopsis}</p>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>${c.orgs.map(o=>`<span class="src src-${o}">${o}</span>`).join('')}</div>
+            <span style="font-family:var(--font-game);font-size:12px;color:var(--yellow);">⏱ ${c.estMinutes} min</span>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+  `;
+}
+
+function openCase(id){
+  const c=CASES.find(x=>x.id===id);
+  ms={caseId:id,foundClues:new Set(),shuffledQ:shuffle(c.questions),shuffledOpts:{},qIdx:0,revealed:null,answers:{},score:0};
+  c.questions.forEach(q=>{ms.shuffledOpts[q.id]=shuffle(q.options);});
+  buildCaseBriefing(c);
+}
+
+function buildCaseBriefing(c){
+  const el=document.getElementById('pg-mystery');
+  el.innerHTML=`
+    <div class="fade-up" style="padding-top:1rem;">
+      <button class="btn btn-ghost btn-sm" onclick="buildMysteryIndex();showPage('mystery')">← Cases</button>
+      <div style="margin:1rem 0;">
+        <div style="font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--red3);font-weight:700;margin-bottom:4px;">${c.fireType} fire</div>
+        <div class="game-title" style="font-size:22px;">${c.title}</div>
+        <div style="font-size:12px;color:var(--muted);">${c.subtitle}</div>
+      </div>
+      <div class="card">
+        <div class="section-label">Synopsis</div>
+        <p style="font-size:13px;line-height:1.65;">${c.synopsis}</p>
+      </div>
+      <div class="card">
+        <div class="section-label">Learning Objectives</div>
+        ${c.objectives.map((o,i)=>`<div style="display:flex;gap:8px;margin-bottom:6px;">
+          <span style="width:20px;height:20px;border-radius:6px;background:rgba(255,68,68,.2);color:var(--red3);font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${i+1}</span>
+          <span style="font-size:12px;color:var(--muted);line-height:1.5;">${o}</span>
+        </div>`).join('')}
+      </div>
+      ${c.characters.length?`<div class="card"><div class="section-label">Team on the Case</div><div class="char-row">${c.characters.map(ch=>`<div class="char-card"><div class="char-avatar">${ch.avatar}</div><div class="char-name">${ch.name}</div><div class="char-role">${ch.role}</div><div class="char-blurb">${ch.blurb}</div></div>`).join('')}</div></div>`:''}
+      <div class="btn-row">
+        <button class="btn btn-red" onclick="buildCaseBoard('${c.id}')">Investigate Evidence →</button>
+      </div>
+    </div>
+  `;
+  showPage('mystery');
+}
+
+function getActiveTri(){
+  const c=CASES.find(x=>x.id===ms.caseId);const tags=new Set();
+  ms.foundClues.forEach(id=>{const cl=c.clues.find(x=>x.id===id);if(cl)cl.tags.forEach(t=>tags.add(t));});
+  return Array.from(tags);
+}
+
+function triElem(type,active){
+  const icons={ignition:'⚡',fuel:'🔥',oxidizer:'💧'};
+  const labels={ignition:'Ignition',fuel:'Fuel',oxidizer:'Oxidizer'};
+  const subs={ignition:'ESU / spark',fuel:'Drapes / tissue',oxidizer:'O₂ / N₂O'};
+  return`<div class="tri-elem ${active?'lit-'+type:''}"><div class="tri-icon">${icons[type]}</div><div class="tri-label">${labels[type]}</div><div class="tri-sub">${subs[type]}</div></div>`;
+}
+
+function buildCaseBoard(id){
+  const c=CASES.find(x=>x.id===id);
+  const found=ms.foundClues.size,total=c.clues.length,minReq=Math.min(5,total),ready=found>=minReq,tri=getActiveTri();
+  const el=document.getElementById('pg-mystery');
+  el.innerHTML=`
+    <div class="fade-up" style="padding-top:1rem;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:1rem;">
+        <button class="btn btn-ghost btn-sm" onclick="buildCaseBriefing(CASES.find(x=>x.id=='${id}'))">← Briefing</button>
+        <div class="game-title" style="font-size:15px;margin-left:4px;">Evidence Board</div>
+      </div>
+      <div class="card">
+        <div class="section-label" style="margin-bottom:6px;">🔺 Fire Triangle — lights up as you find it</div>
+        <div class="triangle-row">${triElem('ignition',tri.includes('ignition'))}${triElem('fuel',tri.includes('fuel'))}${triElem('oxidizer',tri.includes('oxidizer'))}</div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+        <span style="font-size:12px;font-weight:700;">${found}/${total} clues gathered</span>
+      </div>
+      <div class="prog-track"><div class="prog-fill prog-fill-red" style="width:${(found/total)*100}%"></div></div>
+      <div class="clue-grid" id="clue-grid"></div>
+      <div class="sticky-footer">
+        <div>
+          <div style="font-size:11px;color:var(--muted);">${ready?'Ready to accuse!':'Inspect '+(minReq-found)+' more'}</div>
+          <div style="font-family:var(--font-game);font-size:13px;">${found} of ${total} gathered</div>
+        </div>
+        <button class="btn btn-red" id="accuse-btn" ${ready?'':'disabled'} onclick="buildAccuse('${id}')">Make Accusation 🚨</button>
+      </div>
+    </div>
+  `;
+  renderClueGrid(c);
+  showPage('mystery');
+}
+
+function renderClueGrid(c){
+  const grid=document.getElementById('clue-grid');if(!grid)return;
+  grid.innerHTML=c.clues.map(cl=>{
+    const isFnd=ms.foundClues.has(cl.id);
+    return`<div class="clue-card ${isFnd?'found':''}" data-cid="${cl.id}">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="clue-cat">${cl.category}</span>
+        <span class="badge ${isFnd?'badge-found':'badge-inspect'}">${isFnd?'Collected':'Inspect'}</span>
+      </div>
+      <div class="clue-label">${cl.label}</div>
+      <div class="clue-preview">${isFnd?cl.detail.substring(0,55)+'…':'Tap to reveal evidence.'}</div>
+    </div>`;
+  }).join('');
+  grid.querySelectorAll('.clue-card[data-cid]').forEach(card=>{
+    card.addEventListener('click',function(){
+      const cid=this.getAttribute('data-cid');
+      showClueModal(c,cid);
+    });
+  });
+}
+
+function showClueModal(c,cid){
+  ms.foundClues.add(cid);
+  const cl=c.clues.find(x=>x.id===cid);
+  const modal=document.getElementById('modal');
+  modal.style.display='flex';
+  modal.innerHTML=`<div class="modal-overlay" onclick="closeModal()"><div class="modal-sheet" onclick="event.stopPropagation()">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.75rem;">
+      <div><div style="font-size:10px;text-transform:uppercase;color:var(--muted);">${cl.category}</div><div class="game-title" style="font-size:16px;margin-top:2px;">${cl.label}</div></div>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal()">✕ Close</button>
+    </div>
+    ${cl.speaker?`<div style="font-size:11px;font-style:italic;color:var(--muted);margin-bottom:6px;">From: ${cl.speaker}</div>`:''}
+    <p style="font-size:13px;line-height:1.65;margin-bottom:.75rem;">${cl.detail}</p>
+    ${cl.tags.length?`<div style="margin-bottom:.75rem;"><div class="section-label" style="font-size:10px;margin-bottom:4px;">Fire triangle</div><div class="triangle-row">${triElem('ignition',cl.tags.includes('ignition'))}${triElem('fuel',cl.tags.includes('fuel'))}${triElem('oxidizer',cl.tags.includes('oxidizer'))}</div></div>`:''}
+    ${cl.sources&&cl.sources.length?`<div class="section-label" style="font-size:10px;margin-bottom:4px;">Related guidance</div>${srcBlock(cl.sources)}`:''}
+    <div style="margin-top:1rem;"><button class="btn btn-ghost btn-sm" onclick="closeModal()">← Back to Board</button></div>
+  </div></div>`;
+  buildCaseBoard(c.id);
+}
+
+function closeModal(){
+  const m=document.getElementById('modal');m.style.display='none';m.innerHTML='';
+}
+
+function buildAccuse(id){
+  ms.qIdx=0;ms.revealed=null;renderAccuseQ(id);
+}
+
+function renderAccuseQ(id){
+  const c=CASES.find(x=>x.id===id);
+  const q=ms.shuffledQ[ms.qIdx];
+  const opts=ms.shuffledOpts[q.id];
+  const rev=ms.revealed;
+  const el=document.getElementById('pg-mystery');
+  el.innerHTML=`
+    <div class="fade-up" style="padding-top:1rem;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem;">
+        <button class="btn btn-ghost btn-sm" onclick="buildCaseBoard('${id}')">← Board</button>
+        <span style="font-family:var(--font-game);font-size:12px;color:var(--muted);">Q${ms.qIdx+1} of ${ms.shuffledQ.length}</span>
+      </div>
+      <div class="prog-track" style="margin-bottom:1rem;"><div class="prog-fill prog-fill-red" style="width:${((ms.qIdx+(rev?1:0))/ms.shuffledQ.length)*100}%"></div></div>
+      <div class="card">
+        <div class="game-title" style="font-size:17px;line-height:1.4;margin-bottom:${q.subtitle?'4px':'1rem'}">${q.prompt}</div>
+        ${q.subtitle?`<div style="font-size:12px;color:var(--muted);margin-bottom:1rem;">${q.subtitle}</div>`:''}
+        ${opts.map((opt,i)=>{
+          const ip=ms.answers[q.id]===opt.id;
+          let cls='ans-opt';let lCls='ans-letter';
+          if(rev){if(opt.correct){cls+=' correct';lCls+=' correct';}else if(ip){cls+=' wrong';lCls+=' wrong';}else cls+=' dimmed';}
+          const letter=String.fromCharCode(65+i);
+          const icon=rev&&opt.correct?'✓':(rev&&ip&&!opt.correct?'✗':letter);
+          return`<div class="${cls}" data-oid="${opt.id}"><div class="${lCls}">${icon}</div><div class="ans-text">${opt.text}</div></div>`;
+        }).join('')}
+        ${rev?`<div class="rationale ${opts.find(o=>o.id===rev).correct?'correct':'wrong'}">
+          <div class="rationale-title">${opts.find(o=>o.id===rev).correct?'✅ Correct!':'⚠️ Teaching Moment'}</div>
+          <p style="font-size:12px;">${opts.find(o=>o.id===rev).rationale}</p>
+          ${srcBlock(opts.find(o=>o.id===rev).sources)}
+        </div>`:''}
+        <div class="btn-row" style="justify-content:space-between;">
+          <button class="btn btn-ghost btn-sm" onclick="buildCaseBoard('${id}')">← Board</button>
+          <button class="btn btn-red" id="next-q-btn" ${rev?'':'disabled'}>${ms.qIdx+1<ms.shuffledQ.length?'Next Question →':'See Debrief →'}</button>
+        </div>
+      </div>
+    </div>
+  `;
+  el.querySelectorAll('.ans-opt[data-oid]').forEach(btn=>{
+    btn.addEventListener('click',function(){
+      if(ms.revealed)return;
+      const oid=this.getAttribute('data-oid');
+      ms.answers[q.id]=oid;ms.revealed=oid;
+      const opt=opts.find(o=>o.id===oid);
+      const r=this.getBoundingClientRect();
+      burst(r.left+r.width/2,r.top,opt.correct?'✅':'❌',4);
+      renderAccuseQ(id);
+    });
+  });
+  const nb=document.getElementById('next-q-btn');
+  if(nb) nb.addEventListener('click',()=>{
+    ms.revealed=null;
+    if(ms.qIdx+1<ms.shuffledQ.length){ms.qIdx++;renderAccuseQ(id);}
+    else{
+      let correct=0;
+      ms.shuffledQ.forEach(q=>{const p=ms.answers[q.id];const o=ms.shuffledOpts[q.id].find(x=>x.id===p);if(o&&o.correct)correct++;});
+      ms.score=Math.round((correct/ms.shuffledQ.length)*100);
+      buildCaseDebrief(c,ms.score);
+    }
+  });
+}
+
+function buildCaseDebrief(c,score){
+  midBurst('🏆',8);
+  const grade=score>=90?'A':score>=75?'B':score>=50?'C':'D';
+  const medal=score>=90?'🥇':score>=75?'🥈':score>=50?'🥉':'💪';
+  const allSrc=[...new Set(c.questions.flatMap(q=>q.options.filter(o=>o.correct).flatMap(o=>o.sources)))];
+  const el=document.getElementById('pg-mystery');
+  el.innerHTML=`
+    <div class="fade-up" style="padding-top:1rem;">
+      <div class="card card-gold" style="text-align:center;margin-bottom:1rem;">
+        <div style="font-size:44px;margin-bottom:.5rem;animation:float 2s ease-in-out infinite;">${medal}</div>
+        <div class="score-ring ${grade}"><div class="score-num">${score}%</div><div class="score-lbl">Score</div></div>
+        <div class="game-title" style="font-size:18px;">${score>=90?'Excellent!':score>=75?'Proficient':score>=50?'Developing':'Review Needed'}</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px;">${c.title}</div>
+      </div>
+      <div class="card"><div class="section-label">What happened</div><p style="font-size:13px;line-height:1.65;">${c.debriefSummary}</p></div>
+      <div class="card"><div class="section-label">Learning Objectives Reviewed</div>${c.objectives.map(o=>`<div style="display:flex;gap:8px;margin-bottom:6px;"><span style="width:20px;height:20px;border-radius:6px;background:rgba(0,200,83,.2);color:var(--green3);font-size:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">✓</span><span style="font-size:12px;color:var(--muted);line-height:1.5;">${o}</span></div>`).join('')}</div>
+      <div class="section-label">Evidence that Applied</div>
+      ${allSrc.map(evSrc).join('')}
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="openCase('${c.id}')">↺ Replay (reshuffled)</button>
+        <button class="btn btn-yellow" onclick="buildMysteryIndex();showPage('mystery')">All Cases →</button>
+      </div>
+    </div>
+  `;
+}
+
+/* ═══════════════════════════════════════════ RAPID RESPONSE */
+let rs={drill:null,shuffled:[],picks:[],timer:null,timeLeft:0,done:false};
+
+function buildRapidIndex(){
+  const el=document.getElementById('pg-rapid');
+  el.innerHTML=`
+    <div class="fade-up" style="padding-top:1rem;">
+      <div class="game-title" style="font-size:24px;margin-bottom:4px;">⏱️ Rapid Response</div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:1.25rem;">Shuffle the steps of an OR fire emergency response and order them against the clock. Every answer graded against ASA, APSF, AORN, and TJC sequences.</p>
+      <div class="section-label">Choose a Drill</div>
+      ${DRILLS.map((d,i)=>`<div class="card card-click fade-up" onclick="openDrill('${d.id}')" style="animation-delay:${i*.08}s">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span style="font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--orange3);font-weight:700;">${d.fireType.replace('-',' ')} drill</span>
+          <span style="font-family:var(--font-game);font-size:11px;color:var(--muted);">⏱ ${d.secondsPerStep}s/step</span>
+        </div>
+        <div class="game-title" style="font-size:16px;margin-bottom:4px;">${d.title}</div>
+        <p style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:8px;">${d.scenario}</p>
+        <span class="src src-ASA">ASA</span><span class="src src-APSF">APSF</span><span class="src src-AORN">AORN</span>
+      </div>`).join('')}
+    </div>
+  `;
+}
+
+function openDrill(id){
+  clearRapidTimer();
+  const drill=DRILLS.find(d=>d.id===id);
+  rs={drill,shuffled:shuffle(drill.steps),picks:[],timer:null,timeLeft:drill.secondsPerStep,done:false};
+  renderDrill();showPage('rapid');
+  startRapidTimer();
+}
+
+function startRapidTimer(){
+  clearRapidTimer();
+  rs.timer=setInterval(()=>{
+    rs.timeLeft--;
+    if(rs.timeLeft<=0){
+      const rem=rs.shuffled.filter(s=>!rs.picks.find(p=>p.id===s.id));
+      if(rem.length>0){rs.picks.push(rem[0]);}
+      if(rs.picks.length>=rs.drill.steps.length){rs.done=true;clearRapidTimer();renderDrill();return;}
+      rs.timeLeft=rs.drill.secondsPerStep;
+    }
+    updateTimerDisplay();
+  },1000);
+}
+
+function clearRapidTimer(){if(rs.timer){clearInterval(rs.timer);rs.timer=null;}}
+
+function updateTimerDisplay(){
+  const tn=document.getElementById('timer-num');
+  const ring=document.getElementById('timer-ring');
+  if(!tn||!ring)return;
+  tn.textContent=rs.timeLeft;
+  const urgent=rs.timeLeft<=4;
+  tn.className='timer-num'+(urgent?' urgent':'');
+  ring.className='timer-ring'+(urgent?' urgent':'');
+  const lbl=document.getElementById('timer-lbl');if(lbl)lbl.className='timer-lbl'+(urgent?' urgent':'');
+}
+
+function pickStep(stepId){
+  if(rs.done)return;
+  const step=rs.shuffled.find(s=>s.id===stepId);
+  if(!step||rs.picks.find(p=>p.id===stepId))return;
+  rs.picks.push(step);
+  const correct=rs.drill.steps[rs.picks.length-1]?.id===step.id;
+  const el=document.querySelector(`[data-sid="${stepId}"]`);
+  if(el){const r=el.getBoundingClientRect();burst(r.left+r.width/2,r.top,correct?'✅':'❌',4);}
+  if(rs.picks.length>=rs.drill.steps.length){rs.done=true;clearRapidTimer();midBurst('🏆',8);}
+  else{rs.timeLeft=rs.drill.secondsPerStep;}
+  renderDrill();
+  if(!rs.done) startRapidTimer();
+}
+
+function renderDrill(){
+  const el=document.getElementById('pg-rapid');
+  const d=rs.drill;
+  const remaining=rs.shuffled.filter(s=>!rs.picks.find(p=>p.id===s.id));
+  const correctCount=rs.picks.reduce((sum,p,i)=>sum+(d.steps[i]?.id===p.id?1:0),0);
+  const score=Math.round((correctCount/d.steps.length)*100);
+  const allSrc=[...new Set(d.steps.flatMap(s=>s.sources))];
+
+  if(rs.done){
+    const grade=score>=90?'A':score>=75?'B':score>=50?'C':'D';
+    el.innerHTML=`
+      <div class="fade-up" style="padding-top:1rem;">
+        <button class="btn btn-ghost btn-sm" onclick="buildRapidIndex();showPage('rapid')">← Drills</button>
+        <div class="card card-gold" style="text-align:center;margin:1rem 0;">
+          <div class="score-ring ${grade}" style="margin-bottom:.75rem;"><div class="score-num">${score}%</div><div class="score-lbl">Score</div></div>
+          <div class="game-title" style="font-size:18px;">${correctCount}/${d.steps.length} correct</div>
+          <div style="font-size:12px;color:var(--muted);">${d.title}</div>
+        </div>
+        <div class="section-label">The Correct Sequence</div>
+        ${d.steps.map((s,i)=>{
+          const userPos=rs.picks.findIndex(p=>p.id===s.id);const right=userPos===i;
+          return`<div class="card" style="margin-bottom:8px;">
+            <div style="display:flex;gap:10px;align-items:flex-start;">
+              <span class="step-num ${right?'right':'wrong-step'}">${i+1}</span>
+              <div>
+                <div style="font-size:13px;font-weight:700;margin-bottom:2px;">${s.text}</div>
+                <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">${s.rationale}</div>
+                <div style="font-size:10px;color:var(--muted);">You placed it at position ${userPos>=0?userPos+1:'—'} ${right?'✓':'✗'}</div>
+                ${srcBlock(s.sources)}
+              </div>
+            </div>
+          </div>`;
+        }).join('')}
+        <div class="section-label" style="margin-top:1rem;">Evidence Behind This Drill</div>
+        ${allSrc.map(evSrc).join('')}
+        <div class="btn-row">
+          <button class="btn btn-ghost" onclick="openDrill('${d.id}')">↺ Retry Drill</button>
+          <button class="btn btn-yellow" onclick="buildRapidIndex();showPage('rapid')">All Drills →</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  el.innerHTML=`
+    <div style="padding-top:1rem;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:.75rem;">
+        <button class="btn btn-ghost btn-sm" onclick="clearRapidTimer();buildRapidIndex();showPage('rapid')">← Drills</button>
+        <div class="game-title" style="font-size:14px;margin-left:4px;">${d.title}</div>
+      </div>
+      <div class="card" style="display:flex;align-items:center;gap:12px;margin-bottom:1rem;">
+        <div class="timer-ring" id="timer-ring">
+          <div class="timer-num" id="timer-num">${rs.timeLeft}</div>
+          <div class="timer-lbl" id="timer-lbl">secs</div>
+        </div>
+        <div style="flex:1;">
+          <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">Step ${rs.picks.length+1} of ${d.steps.length}</div>
+          <div class="prog-track"><div class="prog-fill prog-fill-yellow" style="width:${(rs.picks.length/d.steps.length)*100}%"></div></div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px;">${d.scenario}</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="clearRapidTimer();openDrill('${d.id}')">↺</button>
+      </div>
+      ${rs.picks.length>0?`<div style="margin-bottom:.75rem;">${rs.picks.map((p,i)=>{const right=d.steps[i]?.id===p.id;return`<div class="step-picked ${right?'right':'wrong-step'}"><span class="step-num ${right?'right':'wrong-step'}">${i+1}</span><span>${p.text}</span><span style="margin-left:auto;font-size:14px;">${right?'✓':'✗'}</span></div>`}).join('')}</div>`:''}
+      <div class="section-label">Choose the next correct step</div>
+      ${remaining.map(s=>`<button class="step-option" data-sid="${s.id}" onclick="pickStep('${s.id}')">${s.text}</button>`).join('')}
+    </div>
+  `;
+}
+
+/* ═══════════════════════════════════════════ PREVENTION MODE */
+let ps={scene:null,picked:new Set(),submitted:false,intIdx:0,intRevealed:null,intAnswers:{},assessScore:0,intScore:0};
+
+function buildPreventionIndex(){
+  const el=document.getElementById('pg-prevention');
+  el.innerHTML=`
+    <div class="fade-up" style="padding-top:1rem;">
+      <div class="game-title" style="font-size:24px;margin-bottom:4px;">🛡️ Prevention Mode</div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:1.25rem;">Two phases: <strong style="font-weight:700;">spot the hazards</strong> on the OR scene, then <strong style="font-weight:700;">choose the correct intervention</strong> — backed by AORN, APSF, ASA, TJC, and FDA guidance.</p>
+      <div class="section-label">Choose a Scenario</div>
+      ${SCENES.map((s,i)=>`<div class="card card-click fade-up" onclick="openScene('${s.id}')" style="animation-delay:${i*.08}s">
+        <div style="height:75px;border-radius:10px;margin-bottom:.75rem;background:${s.bgColor};display:flex;align-items:center;justify-content:center;">
+          <span style="font-size:40px;animation:float ${2.5+i*.3}s ease-in-out infinite;">${s.emoji}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span class="pill ${s.riskCls}" style="font-size:10px;">🔥 ${s.riskLevel} Risk</span>
+          <span style="font-family:var(--font-game);font-size:11px;color:var(--muted);">${s.hazards.filter(h=>h.isHazard).length} hazards · ${s.interventions.length} interventions</span>
+        </div>
+        <div class="game-title" style="font-size:17px;margin-bottom:2px;">${s.title}</div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:6px;">${s.subtitle}</div>
+        <p style="font-size:12px;color:var(--muted);line-height:1.5;">${s.brief}</p>
+        <div style="margin-top:8px;font-family:var(--font-game);font-size:13px;color:var(--yellow);">PLAY →</div>
+      </div>`).join('')}
+    </div>
+  `;
+}
+
+function openScene(id){
+  ps={scene:SCENES.find(s=>s.id===id),picked:new Set(),submitted:false,intIdx:0,intRevealed:null,intAnswers:{},assessScore:0,intScore:0};
+  buildAssessPhase();showPage('prevention');
+}
+
+function buildAssessPhase(){
+  const sc=ps.scene;
+  const el=document.getElementById('pg-prevention');
+  el.innerHTML=`
+    <div style="padding-top:1rem;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:.75rem;">
+        <button class="btn btn-ghost btn-sm" onclick="buildPreventionIndex();showPage('prevention')">← Scenarios</button>
+        <div class="game-title" style="font-size:14px;">Phase 1 — Hazard Spotting</div>
+      </div>
+      <div class="stepper">
+        <div class="step curr">🎯 Phase 1</div>
+        <span class="step-arrow">›</span>
+        <div class="step idle">⚡ Phase 2</div>
+        <span class="step-arrow">›</span>
+        <div class="step idle">🏆 Results</div>
+      </div>
+      <div class="card card-gold" style="margin-bottom:.75rem;">
+        <div class="game-title" style="font-size:12px;color:var(--yellow);margin-bottom:3px;">🎮 MISSION</div>
+        <p style="font-size:12px;color:var(--muted);line-height:1.55;">${sc.brief}</p>
+        <p style="font-size:11px;color:rgba(255,255,255,.35);margin-top:4px;">Tap the hazards. Avoid the safe items. Score points for accuracy!</p>
+      </div>
+      <div id="scene-wrap"></div>
+      <div id="prev-controls"></div>
+    </div>
+  `;
+  renderPrevScene();renderPrevControls();
+}
+
+function renderPrevScene(){
+  const sc=ps.scene;const sub=ps.submitted;
+  const wrap=document.getElementById('scene-wrap');if(!wrap)return;
+  const btns=sc.hazards.map(h=>{
+    const ip=ps.picked.has(h.id);
+    let cls='hbtn ';
+    if(!sub)cls+=ip?'hbtn-sel':'hbtn-default';
+    else if(h.isHazard&&ip)cls+='hbtn-correct';
+    else if(!h.isHazard&&ip)cls+='hbtn-wrong';
+    else if(h.isHazard&&!ip)cls+='hbtn-missed';
+    else cls+='hbtn-default';
+    return`<button class="${cls}" data-hid="${h.id}" style="left:${h.lx}px;top:${h.ty}px;" ${sub?'disabled':''}>${h.label}</button>`;
+  }).join('');
+  wrap.innerHTML=`<div class="scene-canvas"><div class="or-floor"></div><div class="or-ceil"></div><div class="or-label">🏥 OPERATING ROOM — PRE-INCISION</div><div class="or-bed">🛏️</div>${btns}</div>`;
+  wrap.querySelectorAll('.hbtn[data-hid]').forEach(btn=>{
+    btn.addEventListener('click',function(e){
+      e.preventDefault();if(ps.submitted)return;
+      const hid=this.getAttribute('data-hid');
+      const r=this.getBoundingClientRect();
+      if(ps.picked.has(hid))ps.picked.delete(hid);
+      else{ps.picked.add(hid);burst(r.left+r.width/2,r.top,'💥',3);}
+      renderPrevScene();renderPrevControls();
+    });
+  });
+}
+
+function renderPrevControls(){
+  const sc=ps.scene;const sub=ps.submitted;
+  const el=document.getElementById('prev-controls');if(!el)return;
+  if(!sub){
+    el.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;margin-top:.5rem;gap:10px;">
+      <div class="card" style="padding:.5rem .75rem;margin:0;flex:1;"><div class="game-title" style="font-size:20px;color:var(--yellow);">${ps.picked.size}</div><div style="font-size:10px;color:var(--muted);font-weight:700;">FLAGGED</div></div>
+      <button class="btn btn-red" id="prev-submit-btn" ${ps.picked.size===0?'disabled':''}>Submit 🚨</button>
+    </div>`;
+    const sb=document.getElementById('prev-submit-btn');
+    if(sb)sb.addEventListener('click',()=>{
+      ps.submitted=true;
+      const hazards=sc.hazards.filter(h=>h.isHazard);
+      const cp=hazards.filter(h=>ps.picked.has(h.id)).length;
+      const fp=sc.hazards.filter(h=>!h.isHazard&&ps.picked.has(h.id)).length;
+      const score=Math.max(0,Math.round(((cp-fp)/hazards.length)*100));
+      ps.assessScore=score;
+      midBurst('🔥',6);
+      renderPrevScene();renderPrevControls();
+    });
+  } else {
+    const hazards=sc.hazards.filter(h=>h.isHazard);
+    const cp=hazards.filter(h=>ps.picked.has(h.id)).length;
+    const fp=sc.hazards.filter(h=>!h.isHazard&&ps.picked.has(h.id)).length;
+    const missed=hazards.length-cp;
+    const score=ps.assessScore;
+    const grade=score>=90?'A':score>=75?'B':score>=50?'C':'D';
+    el.innerHTML=`
+      <div class="card" style="margin-top:.75rem;">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:1rem;">
+          <div class="score-ring ${grade}"><div class="score-num">${score}%</div><div class="score-lbl">Score</div></div>
+          <div style="flex:1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
+            <div style="text-align:center;padding:6px;border-radius:8px;background:rgba(0,200,83,.1);border:1px solid rgba(0,200,83,.25);">
+              <div class="game-title" style="font-size:20px;color:var(--green3);">${cp}</div><div style="font-size:10px;color:var(--green3);">Found</div>
+            </div>
+            <div style="text-align:center;padding:6px;border-radius:8px;background:rgba(255,109,0,.1);border:1px solid rgba(255,109,0,.25);">
+              <div class="game-title" style="font-size:20px;color:var(--orange3);">${missed}</div><div style="font-size:10px;color:var(--orange3);">Missed</div>
+            </div>
+            <div style="text-align:center;padding:6px;border-radius:8px;background:rgba(255,68,68,.1);border:1px solid rgba(255,68,68,.25);">
+              <div class="game-title" style="font-size:20px;color:var(--red3);">${fp}</div><div style="font-size:10px;color:var(--red3);">False+</div>
+            </div>
+          </div>
+        </div>
+        <div class="section-label" style="margin-bottom:.5rem;">Item Review</div>
+        ${sc.hazards.map(h=>{const up=ps.picked.has(h.id);const ok=h.isHazard?up:!up;return`<div class="rev-item ${ok?'ok':'bad'}">
+          <div class="rev-icon ${ok?'ok':'bad'}">${ok?'✓':'✗'}</div>
+          <div style="flex:1;">
+            <div style="font-size:13px;font-weight:700;margin-bottom:2px;">${h.label}<span class="htag ${h.isHazard?'htag-hazard':'htag-safe'}">${h.isHazard?'⚠ HAZARD':'✓ SAFE'}</span></div>
+            <div style="font-size:11px;color:var(--muted);margin-bottom:3px;">${h.detail}</div>
+            <div style="font-size:12px;line-height:1.5;">${h.rationale}</div>
+            ${h.sources.length?srcBlock(h.sources):''}
+          </div>
+        </div>`;}).join('')}
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-green" id="go-int-btn">Phase 2: Interventions ⚡</button>
+        <button class="btn btn-ghost" onclick="openScene('${sc.id}')">↺ Retry</button>
+      </div>
+    `;
+    document.getElementById('go-int-btn').addEventListener('click',buildIntPhase);
+  }
+}
+
+function buildIntPhase(){
+  ps.intIdx=0;ps.intRevealed=null;renderIntQ();showPage('prevention');
+}
+
+function renderIntQ(){
+  const sc=ps.scene;const q=sc.interventions[ps.intIdx];const rev=ps.intRevealed;
+  const el=document.getElementById('pg-prevention');
+  el.innerHTML=`
+    <div class="fade-up" style="padding-top:1rem;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:.75rem;">
+        <button class="btn btn-ghost btn-sm" onclick="buildAssessPhase();showPage('prevention')">← Phase 1</button>
+        <div class="game-title" style="font-size:14px;">Phase 2 — Interventions</div>
+      </div>
+      <div class="stepper">
+        <div class="step done">✓ Phase 1</div><span class="step-arrow">›</span>
+        <div class="step curr">⚡ Phase 2</div><span class="step-arrow">›</span>
+        <div class="step idle">🏆 Results</div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem;">
+        <span class="game-title" style="font-size:12px;color:var(--muted);">Intervention ${ps.intIdx+1} of ${sc.interventions.length}</span>
+        <div style="width:100px;"><div class="prog-track"><div class="prog-fill prog-fill-green" style="width:${((ps.intIdx+(rev?1:0))/sc.interventions.length)*100}%"></div></div></div>
+      </div>
+      <div class="card">
+        <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(255,68,68,.15);border:1px solid rgba(255,68,68,.3);color:var(--red3);font-size:10px;font-weight:800;padding:3px 9px;border-radius:8px;margin-bottom:10px;">⚠ HAZARD: ${q.hazardLabel}</div>
+        <div class="game-title" style="font-size:16px;line-height:1.4;margin-bottom:1rem;">${q.emoji} ${q.prompt}</div>
+        ${q.options.map((opt,i)=>{
+          const ip=ps.intAnswers[q.id]===opt.id;
+          let cls='ans-opt';let lCls='ans-letter';
+          if(rev){if(opt.correct){cls+=' correct';lCls+=' correct';}else if(ip){cls+=' wrong';lCls+=' wrong';}else cls+=' dimmed';}
+          const letter=String.fromCharCode(65+i);
+          const icon=rev&&opt.correct?'✓':(rev&&ip&&!opt.correct?'✗':letter);
+          return`<div class="${cls}" data-oid="${opt.id}"><div class="${lCls}">${icon}</div><div class="ans-text">${opt.text}</div></div>`;
+        }).join('')}
+        ${rev?`<div class="rationale ${q.options.find(o=>o.id===rev).correct?'correct':'wrong'}">
+          <div class="rationale-title">${q.options.find(o=>o.id===rev).correct?'✅ Correct!':'⚠️ Teaching Moment'}</div>
+          <p style="font-size:12px;">${q.options.find(o=>o.id===rev).rationale}</p>
+          ${srcBlock(q.options.find(o=>o.id===rev).sources)}
+        </div>`:''}
+        <div class="btn-row" style="justify-content:space-between;">
+          <button class="btn btn-ghost btn-sm" onclick="buildAssessPhase();showPage('prevention')">← Phase 1</button>
+          <button class="btn btn-green" id="int-next-btn" ${rev?'':'disabled'}>${ps.intIdx+1<sc.interventions.length?'Next →':'Results 🏆'}</button>
+        </div>
+      </div>
+    </div>
+  `;
+  el.querySelectorAll('.ans-opt[data-oid]').forEach(btn=>{
+    btn.addEventListener('click',function(){
+      if(ps.intRevealed)return;
+      const oid=this.getAttribute('data-oid');
+      const opt=q.options.find(o=>o.id===oid);
+      ps.intAnswers[q.id]=oid;ps.intRevealed=oid;
+      const r=this.getBoundingClientRect();burst(r.left+r.width/2,r.top,opt.correct?'✅':'❌',4);
+      renderIntQ();
+    });
+  });
+  const nb=document.getElementById('int-next-btn');
+  if(nb)nb.addEventListener('click',()=>{
+    ps.intRevealed=null;
+    if(ps.intIdx+1<sc.interventions.length){ps.intIdx++;renderIntQ();}
+    else{
+      let correct=0;sc.interventions.forEach(q=>{const p=ps.intAnswers[q.id];const o=q.options.find(x=>x.id===p);if(o&&o.correct)correct++;});
+      ps.intScore=Math.round((correct/sc.interventions.length)*100);
+      buildPrevSummary();
+    }
+  });
+}
+
+function buildPrevSummary(){
+  midBurst('🏆',10);
+  const sc=ps.scene;
+  const overall=Math.round((ps.assessScore+ps.intScore)/2);
+  const grade=overall>=90?'A':overall>=75?'B':overall>=50?'C':'D';
+  const medal=overall>=90?'🥇':overall>=75?'🥈':overall>=50?'🥉':'💪';
+  const allSrc=[...new Set([...sc.hazards.flatMap(h=>h.sources),...sc.interventions.flatMap(q=>q.options.filter(o=>o.correct).flatMap(o=>o.sources))])];
+  document.getElementById('pg-prevention').innerHTML=`
+    <div class="fade-up" style="padding-top:1rem;">
+      <div class="stepper"><div class="step done">✓ Phase 1</div><span class="step-arrow">›</span><div class="step done">✓ Phase 2</div><span class="step-arrow">›</span><div class="step done">✓ Results</div></div>
+      <div class="card card-gold" style="text-align:center;margin-bottom:1rem;">
+        <div style="font-size:44px;margin-bottom:.5rem;animation:float 2s ease-in-out infinite;">${medal}</div>
+        <div class="score-ring ${grade}"><div class="score-num">${overall}%</div><div class="score-lbl">Score</div></div>
+        <div class="game-title" style="font-size:18px;">${overall>=90?'Mission Complete!':overall>=75?'Proficient':overall>=50?'Developing':'Review Needed'}</div>
+        <div style="display:flex;gap:10px;justify-content:center;margin-top:.75rem;">
+          <div style="text-align:center;"><div class="game-title" style="font-size:20px;color:var(--blue3);">${ps.assessScore}%</div><div style="font-size:11px;color:var(--muted);">Hazard Spotting</div></div>
+          <div style="width:1px;background:var(--border);"></div>
+          <div style="text-align:center;"><div class="game-title" style="font-size:20px;color:var(--green3);">${ps.intScore}%</div><div style="font-size:11px;color:var(--muted);">Interventions</div></div>
+        </div>
+      </div>
+      <div class="section-label">Interventions Reviewed</div>
+      ${sc.interventions.map(q=>{
+        const p=ps.intAnswers[q.id];const o=q.options.find(x=>x.id===p);const correct=o&&o.correct;const co=q.options.find(x=>x.correct);
+        return`<div class="card ${correct?'card-green':'card-red'}" style="margin-bottom:8px;">
+          <div style="font-size:11px;font-weight:700;margin-bottom:4px;">${correct?'✓':'✗'} ${q.hazardLabel}</div>
+          <div style="font-size:12px;line-height:1.5;">${co.text}</div>
+          ${srcBlock(co.sources)}
+        </div>`;
+      }).join('')}
+      <div class="section-label" style="margin-top:1rem;">Evidence for This Scenario</div>
+      ${allSrc.map(evSrc).join('')}
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="openScene('${sc.id}')">↺ Retry</button>
+        <button class="btn btn-yellow" onclick="buildPreventionIndex();showPage('prevention')">All Scenarios →</button>
+      </div>
+    </div>
+  `;
+}
+
+/* ═══════════════════════════════════════════ COMPETENCY MODE */
+let cs={questions:[],idx:0,answers:{},done:false};
+
+function buildCompetencyStart(){
+  cs={questions:shuffle(COMPETENCY_BANK),idx:0,answers:{},done:false};
+  renderCompQ();
+}
+
+function renderCompQ(){
+  if(cs.done){renderCompResults();return;}
+  const q=cs.questions[cs.idx];const sel=cs.answers[q.id];
+  const el=document.getElementById('pg-competency');
+  const topicCls='topic-'+q.topic.replace(' ','-');
+  el.innerHTML=`
+    <div class="fade-up" style="padding-top:1rem;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem;">
+        <div class="game-title" style="font-size:14px;">🏆 Competency Challenge</div>
+        <span class="topic-badge ${topicCls}">${q.topic}</span>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+        <span style="font-size:12px;color:var(--muted);">Question ${cs.idx+1} of ${cs.questions.length}</span>
+        <span style="font-size:11px;color:var(--muted);">Pass at 80%</span>
+      </div>
+      <div class="prog-track" style="margin-bottom:1rem;"><div class="prog-fill prog-fill-yellow" style="width:${((cs.idx+(sel?1:0))/cs.questions.length)*100}%"></div></div>
+      <div class="card">
+        <div class="game-title" style="font-size:16px;line-height:1.4;margin-bottom:1rem;">${q.prompt}</div>
+        ${q.options.map((o,i)=>{
+          const chosen=sel===o.id;const showRes=!!sel;
+          let cls='ans-opt';let lCls='ans-letter';
+          if(showRes){if(o.correct){cls+=' correct';lCls+=' correct';}else if(chosen){cls+=' wrong';lCls+=' wrong';}else cls+=' dimmed';}
+          const letter=String.fromCharCode(65+i);
+          const icon=showRes&&o.correct?'✓':(showRes&&chosen&&!o.correct?'✗':letter);
+          return`<div class="${cls}" data-oid="${o.id}"><div class="${lCls}">${icon}</div><div class="ans-text">${o.text}</div></div>`;
+        }).join('')}
+        ${sel?`<div class="rationale ${q.options.find(o=>o.id===sel).correct?'correct':'wrong'}">
+          <div class="rationale-title">${q.options.find(o=>o.id===sel).correct?'✅ Correct!':'⚠️ Teaching Moment'}</div>
+          <p style="font-size:12px;">${q.rationale}</p>
+          ${srcBlock(q.sources)}
+        </div>`:''}
+        <div class="btn-row" style="justify-content:flex-end;">
+          <button class="btn btn-yellow" id="comp-next-btn" ${sel?'':'disabled'}>${cs.idx+1===cs.questions.length?'See Results →':'Next Question →'}</button>
+        </div>
+      </div>
+    </div>
+  `;
+  el.querySelectorAll('.ans-opt[data-oid]').forEach(btn=>{
+    btn.addEventListener('click',function(){
+      if(cs.answers[q.id])return;
+      const oid=this.getAttribute('data-oid');
+      cs.answers[q.id]=oid;
+      const opt=q.options.find(o=>o.id===oid);
+      const r=this.getBoundingClientRect();burst(r.left+r.width/2,r.top,opt.correct?'✅':'❌',4);
+      renderCompQ();
+    });
+  });
+  const nb=document.getElementById('comp-next-btn');
+  if(nb)nb.addEventListener('click',()=>{
+    if(cs.idx+1>=cs.questions.length){cs.done=true;midBurst('🏆',10);renderCompResults();}
+    else{cs.idx++;renderCompQ();}
+  });
+}
+
+function renderCompResults(){
+  const correctCount=cs.questions.reduce((sum,q)=>sum+(q.options.find(o=>o.id===cs.answers[q.id])?.correct?1:0),0);
+  const score=Math.round((correctCount/cs.questions.length)*100);
+  const passed=score>=80;
+  const grade=score>=90?'A':score>=75?'B':score>=50?'C':'D';
+  const medal=score>=90?'🥇':score>=75?'🥈':score>=50?'🥉':'💪';
+  const topicStats={};
+  cs.questions.forEach(q=>{
+    const t=q.topic;topicStats[t]=topicStats[t]||{total:0,correct:0};topicStats[t].total++;
+    if(q.options.find(o=>o.id===cs.answers[q.id])?.correct)topicStats[t].correct++;
+  });
+  const allSrc=[...new Set(cs.questions.flatMap(q=>q.sources))];
+  document.getElementById('pg-competency').innerHTML=`
+    <div class="fade-up" style="padding-top:1rem;">
+      <div class="card card-gold" style="text-align:center;margin-bottom:1rem;">
+        <div style="font-size:44px;margin-bottom:.5rem;animation:float 2s ease-in-out infinite;">${medal}</div>
+        <div class="score-ring ${grade}"><div class="score-num">${score}%</div><div class="score-lbl">Score</div></div>
+        <div class="game-title" style="font-size:18px;">${passed?'✅ Competency Validated':'Review Recommended'}</div>
+        <div style="font-size:12px;color:var(--muted);">${correctCount}/${cs.questions.length} correct · Pass threshold: 80%</div>
+      </div>
+      <div class="card" style="margin-bottom:1rem;">
+        <div class="section-label">Topic Mastery</div>
+        ${Object.entries(topicStats).map(([topic,s])=>{
+          const pct=Math.round((s.correct/s.total)*100);
+          const topicCls='topic-'+topic.replace(' ','-');
+          return`<div style="margin-bottom:.6rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+              <span class="topic-badge ${topicCls}">${topic}</span>
+              <span style="font-size:11px;color:var(--muted);">${s.correct}/${s.total} · ${pct}%</span>
+            </div>
+            <div class="prog-track"><div class="prog-fill ${pct>=80?'prog-fill-green':pct>=50?'prog-fill-yellow':'prog-fill-red'}" style="width:${pct}%"></div></div>
+          </div>`;
+        }).join('')}
+      </div>
+      <div class="section-label">Item Review with Rationale</div>
+      ${cs.questions.map((q,i)=>{
+        const userOpt=q.options.find(o=>o.id===cs.answers[q.id]);const right=userOpt?.correct;const rightOpt=q.options.find(o=>o.correct);
+        return`<div class="card ${right?'card-green':'card-red'}" style="margin-bottom:8px;">
+          <div style="display:flex;align-items:flex-start;gap:8px;">
+            <span style="width:22px;height:22px;border-radius:6px;background:rgba(255,255,255,.1);font-family:var(--font-game);font-size:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${i+1}</span>
+            <div style="flex:1;">
+              <div style="font-size:13px;font-weight:700;margin-bottom:4px;">${q.prompt}</div>
+              <div style="font-size:11px;margin-bottom:2px;color:var(--muted);">Your answer: <span style="color:${right?'var(--green3)':'var(--red3)'};">${userOpt?.text||'—'}</span></div>
+              ${!right?`<div style="font-size:11px;margin-bottom:4px;color:var(--muted);">Correct: <span style="color:var(--green3);">${rightOpt.text}</span></div>`:''}
+              <div style="font-size:12px;color:var(--muted);line-height:1.5;">${q.rationale}</div>
+              ${srcBlock(q.sources)}
+            </div>
+            <span style="font-size:16px;">${right?'✓':'✗'}</span>
+          </div>
+        </div>`;
+      }).join('')}
+      <div class="section-label" style="margin-top:1rem;">Authorities Cited</div>
+      ${allSrc.map(evSrc).join('')}
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="buildCompetencyStart();showPage('competency')">↺ Retake</button>
+        <button class="btn btn-yellow" onclick="goHome()">🏠 Home</button>
+      </div>
+    </div>
+  `;
+}
+
+/* ═══════════════════════════════════════════ INIT */
+buildHome();
+</script>
+</body>
+</html>
